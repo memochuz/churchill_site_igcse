@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Similar Figures: Length, Area and Volume Scale Factors</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Student Info Modal -->
+  <div id="student-modal" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <h2 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+        <i class="fa-solid fa-user-graduate"></i> Student Details
+      </h2>
+      <p class="text-sm text-slate-300">Enter your details before starting the assessment. The <b>30-minute</b> timer will begin once you click start.</p>
+
+      <!-- Warning Box Anti-Cheat -->
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-amber-200 text-xs space-y-1">
+        <div class="font-bold flex items-center gap-1.5 text-amber-400">
+          <i class="fa-solid fa-triangle-exclamation"></i> ACADEMIC INTEGRITY NOTICE
+        </div>
+        <p>
+          This exam automatically tracks and records every instance of <b>tab switching, window minimizing, or loss of focus</b>. These logs will be submitted directly to your teacher along with your responses.
+        </p>
+      </div>
+
+      <form id="start-form" onsubmit="startExam(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">First Surname</label>
+          <input type="text" id="student-lastname1" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Second Surname</label>
+          <input type="text" id="student-lastname2" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">First Name(s)</label>
+          <input type="text" id="student-firstname" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email Address</label>
+          <input type="email" id="student-email" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 mt-2">
+          <i class="fa-solid fa-play"></i> Start Exam
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-slate-800 border-b border-slate-700 shadow-lg py-4 px-6 sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+          <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Mensuration: Similar Figures
+        </h1>
+        <p class="text-xs text-slate-400">Length, Area and Volume Scale Factors ($k$, $k^2$, $k^3$) • 12 Questions</p>
+      </div>
+      <div class="flex items-center gap-4 bg-slate-900 px-4 py-2 rounded-lg border border-slate-700">
+        <!-- Timer -->
+        <div class="text-right">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Time Remaining</div>
+          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">30:00</div>
+        </div>
+        <div class="h-8 w-px bg-slate-700"></div>
+        <!-- Progress -->
+        <div class="text-right">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Progress</div>
+          <div id="progress-display" class="text-lg font-bold text-emerald-400">0%</div>
+        </div>
+        <!-- Score -->
+        <div id="score-container" class="hidden flex items-center gap-4">
+          <div class="h-8 w-px bg-slate-700"></div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Score</div>
+            <div id="score-display" class="text-lg font-bold text-indigo-400">0 / 10</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Instructions & Strategies Banner -->
+    <div class="bg-slate-800/90 border border-slate-700 rounded-xl overflow-hidden shadow-md">
+      <button onclick="toggleStrategies()" class="w-full p-4 text-left font-semibold text-indigo-300 bg-slate-800 hover:bg-slate-700/60 transition-colors flex items-center justify-between">
+        <span class="flex items-center gap-2 text-sm sm:text-base">
+          <i class="fa-solid fa-book-bookmark text-indigo-400"></i> Key Rules: The $k$-Bridge
+        </span>
+        <i id="strategy-chevron" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+      </button>
+
+      <div id="strategies-content" class="p-4 sm:p-5 text-sm text-slate-300 border-t border-slate-700 space-y-4">
+        <div class="space-y-1 bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
+          <h3 class="font-bold text-indigo-400 text-xs uppercase tracking-wider">1. The Three Rules (always big ÷ small)</h3>
+          <ul class="list-disc list-inside text-xs space-y-1 text-slate-300">
+            <li><b class="text-pink-400">Lengths</b> (sides, radii, heights, perimeters): $\dfrac{L_{\text{big}}}{L_{\text{small}}} = k$</li>
+            <li><b class="text-sky-400">Areas</b> (areas, surface areas, paint, labels): $\dfrac{A_{\text{big}}}{A_{\text{small}}} = k^2$</li>
+            <li><b class="text-emerald-400">Volumes</b> (volume, capacity, mass of the same material): $\dfrac{V_{\text{big}}}{V_{\text{small}}} = k^3$</li>
+          </ul>
+        </div>
+        <div class="space-y-1 bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
+          <h3 class="font-bold text-indigo-400 text-xs uppercase tracking-wider">2. Cross the $k$-Bridge</h3>
+          <ol class="list-decimal list-inside text-xs space-y-1 text-slate-300">
+            <li><b>Ratio you know:</b> use the pair where you know <b>both</b> values: big ÷ small.</li>
+            <li><b>Cross to $k$:</b> area ratio → $\sqrt{\ }$, volume ratio → $\sqrt[3]{\ }$.</li>
+            <li><b>Cross to what you want:</b> $k$, $k^2$ or $k^3$.</li>
+            <li><b>Direction:</b> small → big: <b>multiply</b>. Big → small: <b>divide</b>.</li>
+          </ol>
+        </div>
+        <div class="space-y-1 bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
+          <h3 class="font-bold text-indigo-400 text-xs uppercase tracking-wider">3. Units and Map Scales</h3>
+          <ul class="list-disc list-inside text-xs space-y-1 text-slate-300">
+            <li>1 m $= 100$ cm, &nbsp; 1 m$^2 = 10\,000$ cm$^2$, &nbsp; 1 m$^3 = 10^6$ cm$^3$, &nbsp; 1 litre $= 1000$ cm$^3$.</li>
+            <li>A map scale $1 : n$ is a <b>length</b> scale ($k = n$). For areas use $n^2$.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Container -->
+    <div id="quiz-container" class="space-y-6">
+      <!-- Dynamic Questions will be inserted here -->
+    </div>
+
+    <!-- Action Bar -->
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 flex justify-between items-center shadow-md">
+      <button id="submit-btn" onclick="submitExam(false)" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2">
+        <i class="fa-solid fa-paper-plane"></i> Submit Exam
+      </button>
+      <div id="final-message" class="text-sm font-semibold text-emerald-400 hidden">
+        Exam submitted successfully to your teacher!
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SCRIPT_URL = 'PEGA_AQUI_LA_URL_DE_TU_WEB_APP';
+
+    // Nombre de la pestaña donde se guardarán los resultados de este quiz
+    const EXAM_ID = 'Similar Figures';
+    const EXAM_DURATION_MINUTES = 30;
+
+    let startTime = null;
+    let endTime = null;
+    let tabSwitches = 0;
+    let windowBlurs = 0;
+    let lastName1 = '';
+    let lastName2 = '';
+    let firstName = '';
+    let studentEmail = '';
+    let timerInterval = null;
+    let totalSeconds = EXAM_DURATION_MINUTES * 60;
+    let isSubmitted = false;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && startTime !== null && !isSubmitted) {
+        tabSwitches++;
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (startTime !== null && !isSubmitted && !document.hidden) {
+        windowBlurs++;
+      }
+    });
+
+    function toggleStrategies() {
+      const content = document.getElementById('strategies-content');
+      const chevron = document.getElementById('strategy-chevron');
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        content.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function startExam(e) {
+      e.preventDefault();
+      lastName1 = document.getElementById('student-lastname1').value.trim();
+      lastName2 = document.getElementById('student-lastname2').value.trim();
+      firstName = document.getElementById('student-firstname').value.trim();
+      studentEmail = document.getElementById('student-email').value.trim();
+
+      if (!lastName1 || !lastName2 || !firstName || !studentEmail) return;
+
+      startTime = new Date();
+      document.getElementById('student-modal').classList.add('hidden');
+      renderQuiz();
+      startTimer();
+    }
+
+    function startTimer() {
+      const timerDisplay = document.getElementById('timer-display');
+
+      timerInterval = setInterval(() => {
+        totalSeconds--;
+
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        timerDisplay.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+        if (totalSeconds <= 300) {
+          timerDisplay.classList.remove('text-amber-400');
+          timerDisplay.classList.add('text-rose-400', 'animate-pulse');
+        }
+
+        if (totalSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert('Time is up! Your exam will be submitted automatically.');
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    // ------------------------------------------------------------------
+    // QUESTIONS: Similar Figures (k, k^2, k^3)
+    // ------------------------------------------------------------------
+    const FIG_TRIANGLES = `
+      <svg viewBox="0 0 300 150" class="w-full max-w-[360px]" style="font-family:ui-sans-serif,system-ui,sans-serif">
+        <polygon points="20,130 92,130 20,82" fill="rgba(244,114,182,0.2)" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="56" y="146" text-anchor="middle" font-size="12" fill="#f472b6" font-weight="700">6 cm</text>
+        <text x="14" y="110" text-anchor="end" font-size="12" fill="#38bdf8" font-weight="700">4</text>
+        <polygon points="120,130 300,130 120,10" fill="rgba(56,189,248,0.15)" stroke="#e2e8f0" stroke-width="2" transform="translate(-10,0) scale(1)"/>
+        <text x="200" y="146" text-anchor="middle" font-size="12" fill="#f472b6" font-weight="700">?</text>
+        <text x="104" y="74" text-anchor="end" font-size="12" fill="#38bdf8" font-weight="700">10 cm</text>
+      </svg>`;
+
+    const FIG_LOGO = `
+      <svg viewBox="0 0 160 140" class="w-full max-w-[200px]" style="font-family:ui-sans-serif,system-ui,sans-serif">
+        <path d="M40,120 L120,120 L120,60 A40,40 0 0 0 40,60 Z" fill="rgba(244,114,182,0.25)" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="40" y1="60" x2="120" y2="60" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="80" y="136" text-anchor="middle" font-size="12" fill="#cbd5e1" font-weight="700">4 cm</text>
+        <text x="34" y="94" text-anchor="end" font-size="12" fill="#cbd5e1" font-weight="700">4 cm</text>
+      </svg>`;
+
+    const questionsData = [
+      // ================= EASY =================
+      {
+        id: 1,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: "The two right-angled triangles are similar. In the small triangle the sides are $4$ cm and $6$ cm. The side of the large triangle that matches $4$ cm is $10$ cm. Find the side of the large triangle that matches $6$ cm.",
+        figure: FIG_TRIANGLES,
+        options: [
+          "$15$ cm",
+          "$12$ cm",
+          "$37.5$ cm",
+          "$9$ cm"
+        ],
+        correct: 0,
+        explanation: "<b>Step 1:</b> Matching sides, big ÷ small: $k = \\dfrac{10}{4} = 2.5$.<br><b>Step 2:</b> Small → big, so <b>multiply</b>: $6 \\times 2.5 = 15$ cm.<br><i>Common mistakes:</i> adding the difference ($6 + 6 = 12$) or using $k^2$ on a length ($6 \\times 6.25 = 37.5$)."
+      },
+      {
+        id: 2,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: "A rectangle has area $5$ cm$^2$. It is enlarged so that every length is multiplied by $3$. What is the area of the enlarged rectangle?",
+        options: [
+          "$15$ cm$^2$",
+          "$45$ cm$^2$",
+          "$135$ cm$^2$",
+          "$8$ cm$^2$"
+        ],
+        correct: 1,
+        explanation: "<b>Step 1:</b> Lengths × $k$ with $k = 3$, so areas × $k^2 = 9$.<br><b>Step 2:</b> $5 \\times 9 = 45$ cm$^2$.<br>The area grows <b>across</b> (×3) <b>and up</b> (×3). $5 \\times 3 = 15$ forgets one direction."
+      },
+      {
+        id: 3,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: "Two cubes have edges $2$ cm and $5$ cm. Find $\\dfrac{V_{\\text{big}}}{V_{\\text{small}}}$, the ratio of their volumes.",
+        options: [
+          "$2.5$",
+          "$6.25$",
+          "$15.625$",
+          "$3$"
+        ],
+        correct: 2,
+        explanation: "<b>Step 1:</b> $k = \\dfrac{5}{2} = 2.5$.<br><b>Step 2:</b> Volumes use $k^3$: $2.5^3 = 15.625$.<br><b>Check:</b> $\\dfrac{5^3}{2^3} = \\dfrac{125}{8} = 15.625$ ✓<br>($6.25 = k^2$ would be the ratio of the <b>surface areas</b>.)"
+      },
+
+      // ================= MEDIUM =================
+      {
+        id: 4,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: "Two similar triangles have areas $18$ cm$^2$ and $50$ cm$^2$. The longest side of the <b>large</b> triangle is $15$ cm. Find the longest side of the small triangle.",
+        options: [
+          "$5.4$ cm",
+          "$25$ cm",
+          "$9$ cm",
+          "$41.7$ cm"
+        ],
+        correct: 2,
+        explanation: "<b>Step 1:</b> Areas: $k^2 = \\dfrac{50}{18} = \\dfrac{25}{9}$.<br><b>Step 2:</b> Cross the bridge: $k = \\sqrt{\\dfrac{25}{9}} = \\dfrac{5}{3}$.<br><b>Step 3:</b> Big → small, so <b>divide</b>: $15 \\div \\dfrac{5}{3} = 9$ cm.<br><i>Not</i> $15 \\div \\dfrac{25}{9} = 5.4$: that uses $k^2$ on a length."
+      },
+      {
+        id: 5,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: "Two similar cones have volumes $16$ cm$^3$ and $54$ cm$^3$. The <b>small</b> cone has height $6$ cm. Find the height of the large cone.",
+        options: [
+          "$9$ cm",
+          "$20.25$ cm",
+          "$13.5$ cm",
+          "$4$ cm"
+        ],
+        correct: 0,
+        explanation: "<b>Step 1:</b> Volumes: $k^3 = \\dfrac{54}{16} = 3.375$.<br><b>Step 2:</b> Cross the bridge: $k = \\sqrt[3]{3.375} = 1.5$.<br><b>Step 3:</b> Small → big, so <b>multiply</b>: $6 \\times 1.5 = 9$ cm.<br>($6 \\times 3.375 = 20.25$ forgets the cube root; $6 \\div 1.5 = 4$ goes the wrong way.)"
+      },
+      {
+        id: 6,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: "A map has scale $1 : 50\\,000$. A forest covers $6$ cm$^2$ on the map. What is the <b>real</b> area of the forest in km$^2$?",
+        options: [
+          "$3$ km$^2$",
+          "$1.5$ km$^2$",
+          "$15$ km$^2$",
+          "$0.3$ km$^2$"
+        ],
+        correct: 1,
+        explanation: "<b>Step 1:</b> Length scale: $1$ cm on the map $= 50\\,000$ cm $= 500$ m $= 0.5$ km real.<br><b>Step 2:</b> Area scale: $1$ cm$^2$ on the map $= 0.5 \\text{ km} \\times 0.5 \\text{ km} = 0.25$ km$^2$ real.<br><b>Step 3:</b> $6 \\times 0.25 = 1.5$ km$^2$.<br>($6 \\times 0.5 = 3$ uses the <b>length</b> scale on an area.)"
+      },
+
+      // ================= HARD =================
+      {
+        id: 7,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: "Two similar bottles have surface areas $45$ cm$^2$ and $80$ cm$^2$. The small bottle holds $270$ ml. How much does the large bottle hold?",
+        options: [
+          "$480$ ml",
+          "$360$ ml",
+          "$853$ ml",
+          "$640$ ml"
+        ],
+        correct: 3,
+        explanation: "<b>Step 1:</b> Areas: $k^2 = \\dfrac{80}{45} = \\dfrac{16}{9}$.<br><b>Step 2:</b> $k = \\sqrt{\\dfrac{16}{9}} = \\dfrac{4}{3}$, &nbsp; so $k^3 = \\dfrac{64}{27}$.<br><b>Step 3:</b> Capacity is a volume, small → big: $270 \\times \\dfrac{64}{27} = 640$ ml.<br><i>Never jump the bridge:</i> $270 \\times \\dfrac{16}{9} = 480$ uses the area ratio on a volume."
+      },
+      {
+        id: 8,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: "Two similar statues are made of the same metal. They weigh $5$ kg and $40$ kg. The <b>large</b> statue needs $200$ ml of paint. How much paint does the small statue need?",
+        options: [
+          "$25$ ml",
+          "$100$ ml",
+          "$50$ ml",
+          "$800$ ml"
+        ],
+        correct: 2,
+        explanation: "<b>Step 1:</b> Mass behaves like volume: $k^3 = \\dfrac{40}{5} = 8$.<br><b>Step 2:</b> $k = \\sqrt[3]{8} = 2$, &nbsp; so $k^2 = 4$.<br><b>Step 3:</b> Paint covers an <b>area</b>; big → small, so divide: $200 \\div 4 = 50$ ml.<br>($200 \\div 8 = 25$ uses $k^3$; $200 \\times 4 = 800$ goes the wrong way.)"
+      },
+      {
+        id: 9,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: "$P$ and $Q$ are similar square-based pyramids. Their surface areas are $50$ cm$^2$ and $72$ cm$^2$. The volume of $P$ (the smaller one) is $125$ cm$^3$. Find the volume of $Q$.",
+        options: [
+          "$180$ cm$^3$",
+          "$216$ cm$^3$",
+          "$150$ cm$^3$",
+          "$259.2$ cm$^3$"
+        ],
+        correct: 1,
+        explanation: "<b>Step 1:</b> Areas: $k^2 = \\dfrac{72}{50} = 1.44$.<br><b>Step 2:</b> $k = \\sqrt{1.44} = 1.2$, &nbsp; $k^3 = 1.2^3 = 1.728$.<br><b>Step 3:</b> Small → big: $125 \\times 1.728 = 216$ cm$^3$.<br>($125 \\times 1.44 = 180$ uses $k^2$; $125 \\times 1.2 = 150$ uses $k$.)"
+      },
+
+      // ================= VERY HARD =================
+      {
+        id: 10,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: "A logo is a $4$ cm by $4$ cm square with a semicircle on its top side. A banner is similar to the logo and its width (the side that matches $4$ cm) is $10$ cm. Find the area of the banner, correct to 3 s.f.",
+        figure: FIG_LOGO,
+        options: [
+          "$55.7$ cm$^2$",
+          "$139$ cm$^2$",
+          "$257$ cm$^2$",
+          "$348$ cm$^2$"
+        ],
+        correct: 1,
+        explanation: "<b>Step 1:</b> Area of the logo: square + semicircle of <b>radius 2</b>:<br>$4^2 + \\tfrac12 \\pi (2)^2 = 16 + 2\\pi \\approx 22.28$ cm$^2$.<br><b>Step 2:</b> $k = \\dfrac{10}{4} = 2.5$, &nbsp; so $k^2 = 6.25$.<br><b>Step 3:</b> $22.28 \\times 6.25 \\approx 139$ cm$^2$.<br>(Radius $4$ instead of $2$ gives $257$; using $k$ gives $55.7$; using $k^3$ gives $348$.)"
+      },
+      {
+        id: 11,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: "A house plan has scale $1 : 250$. A room has a <b>real</b> floor area of $75$ m$^2$. What is the area of the room on the plan?",
+        options: [
+          "$0.3$ cm$^2$",
+          "$3000$ cm$^2$",
+          "$1.2$ cm$^2$",
+          "$12$ cm$^2$"
+        ],
+        correct: 3,
+        explanation: "<b>Step 1:</b> Same units: $75$ m$^2 = 75 \\times 10\\,000 = 750\\,000$ cm$^2$.<br><b>Step 2:</b> Area scale: $k^2 = 250^2 = 62\\,500$.<br><b>Step 3:</b> Real → plan (big → small), so divide: $750\\,000 \\div 62\\,500 = 12$ cm$^2$.<br><b>Check:</b> $1$ cm $= 2.5$ m, so $1$ cm$^2 = 6.25$ m$^2$ and $75 \\div 6.25 = 12$ ✓"
+      },
+      {
+        id: 12,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: "A small cylinder has radius $3$ cm and height $6$ cm. A similar large cylinder has volume $250\\pi$ cm$^3$. Find the <b>curved surface area</b> of the large cylinder.",
+        options: [
+          "$60\\pi$ cm$^2$",
+          "$100\\pi$ cm$^2$",
+          "$\\dfrac{500}{3}\\pi$ cm$^2$",
+          "$50\\pi$ cm$^2$"
+        ],
+        correct: 1,
+        explanation: "<b>Step 1:</b> Small volume: $\\pi (3)^2 (6) = 54\\pi$ cm$^3$.<br><b>Step 2:</b> $k^3 = \\dfrac{250\\pi}{54\\pi} = \\dfrac{125}{27}$, &nbsp; so $k = \\dfrac{5}{3}$ and $k^2 = \\dfrac{25}{9}$.<br><b>Step 3:</b> Small curved surface area: $2\\pi (3)(6) = 36\\pi$ cm$^2$.<br><b>Step 4:</b> Area, small → big: $36\\pi \\times \\dfrac{25}{9} = 100\\pi$ cm$^2$.<br><b>Check:</b> large radius $5$, height $10$: $2\\pi(5)(10) = 100\\pi$ ✓"
+      }
+    ];
+
+    let userAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      questionsData.forEach((q, index) => {
+        const badgeColors = {
+          emerald: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+          amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+          orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+          rose: "bg-rose-500/10 text-rose-400 border-rose-500/20"
+        };
+
+        const card = document.createElement('div');
+        card.className = "bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-md transition-all";
+        card.id = `question-card-${index}`;
+
+        let optionsHTML = '';
+        q.options.forEach((opt, optIdx) => {
+          optionsHTML += `
+            <label id="label-${index}-${optIdx}" class="flex items-start p-3 rounded-lg border border-slate-700 bg-slate-900/50 hover:bg-slate-700/50 cursor-pointer transition-colors text-slate-200">
+              <input type="radio" name="q-${index}" value="${optIdx}" onchange="selectAnswer(${index}, ${optIdx})" class="mt-1 mr-3 text-indigo-600 focus:ring-indigo-500">
+              <span class="text-sm sm:text-base">${opt}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${badgeColors[q.diffColor]}">
+              ${q.difficulty}
+            </span>
+            <span class="text-xs text-slate-400">Question ${index + 1} of ${questionsData.length}</span>
+          </div>
+          <div class="text-base sm:text-lg text-slate-100 font-medium mb-4">
+            ${q.question}
+          </div>
+          ${q.figure ? `<div class="mb-4 flex justify-center">${q.figure}</div>` : ''}
+          <div class="space-y-2 mb-4">
+            ${optionsHTML}
+          </div>
+          <div id="explanation-${index}" class="hidden mt-4 p-4 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-300">
+            <div class="font-bold text-indigo-400 mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info"></i> Step-by-Step Explanation and Working:
+            </div>
+            <div>${q.explanation}</div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (window.MathJax) {
+        MathJax.typesetPromise();
+      }
+    }
+
+    function selectAnswer(questionIdx, optionIdx) {
+      if (isSubmitted) return;
+      userAnswers[questionIdx] = optionIdx;
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const percentage = Math.round((answeredCount / questionsData.length) * 100);
+      document.getElementById('progress-display').innerText = `${percentage}%`;
+    }
+
+    function submitExam(isAutoSubmit = false) {
+      if (isSubmitted) return;
+
+      if (!isAutoSubmit && Object.keys(userAnswers).length < questionsData.length) {
+        if (!confirm("You haven't answered all questions yet. Do you want to submit anyway?")) {
+          return;
+        }
+      }
+
+      isSubmitted = true;
+      clearInterval(timerInterval);
+      endTime = new Date();
+
+      let score = 0;
+      questionsData.forEach((q, idx) => {
+        const label = document.getElementById(`label-${idx}-${q.correct}`);
+        if (label) {
+          label.classList.add('border-emerald-500', 'bg-emerald-950/40', 'text-emerald-200');
+        }
+        if (userAnswers[idx] === q.correct) {
+          score++;
+        } else if (userAnswers.hasOwnProperty(idx)) {
+          const wrongLabel = document.getElementById(`label-${idx}-${userAnswers[idx]}`);
+          if (wrongLabel) wrongLabel.classList.add('border-rose-500', 'bg-rose-950/40', 'text-rose-200');
+        }
+
+        const exp = document.getElementById(`explanation-${idx}`);
+        if (exp) exp.classList.remove('hidden');
+
+        const inputs = document.getElementsByName(`q-${idx}`);
+        inputs.forEach(i => i.disabled = true);
+      });
+
+      // Respuestas del alumno como letras (A = primera opción, B = segunda, ...; '-' = sin responder)
+      const answerLetters = questionsData.map((q, idx) =>
+        userAnswers.hasOwnProperty(idx) ? 'ABCDEFGH'[userAnswers[idx]] : '-'
+      );
+
+      const percentage = Math.round((score / questionsData.length) * 100);
+
+      document.getElementById('score-display').innerText = `${score} / ${questionsData.length}`;
+      document.getElementById('score-container').classList.remove('hidden');
+
+      const payload = {
+        lastName1: lastName1,
+        lastName2: lastName2,
+        firstName: firstName,
+        studentEmail: studentEmail,
+        startTime: startTime.toLocaleTimeString(),
+        endTime: endTime.toLocaleTimeString(),
+        tabSwitches: tabSwitches,
+        windowBlurs: windowBlurs,
+        score: score,
+        total: questionsData.length,
+        percentage: percentage,
+        exam: EXAM_ID,
+        answers: answerLetters.join(' ')
+      };
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Submitting...";
+
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'text/plain'
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        submitBtn.classList.add('hidden');
+        document.getElementById('final-message').classList.remove('hidden');
+      })
+      .catch(error => {
+        console.error('Error submitting data:', error);
+        alert('There was an error submitting your answers. Please check your internet connection.');
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Retry Submission";
+      });
+    }
+  </script>
+</body>
+</html>

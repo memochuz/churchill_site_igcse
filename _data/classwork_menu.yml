@@ -1,18 +1,6 @@
-- topic: "Topic 1: Algebra & Numbers"
+- topic: "Topic 1: Number"
   id: "topic-1"
   challenges: 
-    - id: "t1-binomial-theorem"
-      title: "Binomial Theorem"
-      subtitle: "Expanding Expressions"
-      file: "classwork-binomial-theorem.html"
-    - id: "t1-isolating-variables"
-      title: "Isolating Variables"
-      subtitle: "Solving Equations"
-      file: "classwork-isolating-variables.html"
-    - id: "t1-similarity"
-      title: "Similarity"
-      subtitle: "Similar Figures"
-      file: "classwork-similarity.html"
     # - id: "t1-exponents"
     #   title: "Laws of Exponents"
     #   subtitle: "Powers"
@@ -29,3 +17,64 @@
     #   title: "Significant Figures"
     #   subtitle: "Understanding Precision"
     #   file: "significant-figures.html"
+
+- topic: "Topic 2: Algebra"
+  id: "topic-2"
+  challenges:
+    - id: "t2-binomial-theorem"
+      title: "Binomial Theorem"
+      subtitle: "Expanding Expressions"
+      file: "classwork-binomial-theorem.html"
+    - id: "t2-isolating-variables"
+      title: "Isolating Variables"
+      subtitle: "Solving Equations"
+      file: "classwork-despejes.html"
+
+- topic: "Topic 3: Functions"
+  id: "topic-3"
+  challenges: 
+
+- topic: "Topic 4: Coordinate Geometry"
+  id: "topic-4"
+  challenges: 
+    - id: "t4-systems-inequalities"
+      title: "Inequalities"
+      subtitle: "Systems of Inequalities"
+      file: "classwork-system-of-inequalities.html"
+
+
+- topic: "Topic 5: Geometry"
+  id: "topic-5"
+  challenges:
+    - id: "t5-similarity"
+      title: "Similarity"
+      subtitle: "Similar Figures"
+      file: "classwork-similarity.html"
+
+- topic: "Topic 6: Mensuration"
+  id: "topic-6"
+  challenges: 
+
+- topic: "Topic 7: Trigonometry"
+  id: "topic-7"
+  challenges: 
+
+- topic: "Topic 8: Vectors and Transformations"
+  id: "topic-8"
+  challenges: 
+
+- topic: "Topic 9: Probability"
+  id: "topic-9"
+  challenges: 
+
+- topic: "Topic 10: Statistics"
+  id: "topic-10"
+  challenges: 
+
+- topic: "Topic 11: Skills: Using Your Graphic Display Calculator"
+  id: "topic-11"
+  challenges: 
+
+- topic: "Topic 12: Skills: Investigations and Modelling"
+  id: "topic-12"
+  challenges: 

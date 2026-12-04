@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistemas de Desigualdades: Examen Interactivo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Student Info Modal -->
+  <div id="student-modal" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <h2 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+        <i class="fa-solid fa-user-graduate"></i> Datos del Alumno
+      </h2>
+      <p class="text-sm text-slate-300">Ingresa tus datos antes de iniciar la evaluación. El tiempo comenzará a correr al presionar el botón.</p>
+
+      <!-- Warning Box Anti-Cheat -->
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-amber-200 text-xs space-y-1">
+        <div class="font-bold flex items-center gap-1.5 text-amber-400">
+          <i class="fa-solid fa-triangle-exclamation"></i> AVISO IMPORTANTE SOBRE INTEGRIDAD ACADÉMICA
+        </div>
+        <p>
+          Este examen registra automáticamente cada evento individual de <b>cambio de pestaña, minimización de ventana o pérdida de foco</b>. Dichos conteos se enviarán directamente a tu profesor.
+        </p>
+      </div>
+
+      <form id="start-form" onsubmit="startExam(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Apellido Paterno</label>
+          <input type="text" id="student-lastname1" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Apellido Materno</label>
+          <input type="text" id="student-lastname2" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Nombre(s)</label>
+          <input type="text" id="student-firstname" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Correo Electrónico</label>
+          <input type="email" id="student-email" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 mt-2">
+          <i class="fa-solid fa-play"></i> Comenzar Examen
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-slate-800 border-b border-slate-700 shadow-lg py-4 px-6 sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+          <i class="fa-solid font-bold fa-chart-area"></i> Álgebra: Sistemas de Desigualdades
+        </h1>
+        <p class="text-xs text-slate-400">Regiones en el plano (3 desigualdades) • 4 Preguntas</p>
+      </div>
+      <div class="flex items-center gap-4 bg-slate-900 px-4 py-2 rounded-lg border border-slate-700">
+        <!-- Timer -->
+        <div class="text-right">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Tiempo Restante</div>
+          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">50:00</div>
+        </div>
+        <div class="h-8 w-px bg-slate-700"></div>
+        <!-- Progreso -->
+        <div class="text-right">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Progreso</div>
+          <div id="progress-display" class="text-lg font-bold text-emerald-400">0%</div>
+        </div>
+        <!-- Puntaje (Oculto inicialmente) -->
+        <div id="score-container" class="hidden flex items-center gap-4">
+          <div class="h-8 w-px bg-slate-700"></div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Puntaje</div>
+            <div id="score-display" class="text-lg font-bold text-indigo-400">0 / 4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Instructions Banner -->
+    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 shadow-sm">
+      <h2 class="text-sm font-semibold text-indigo-300 uppercase tracking-wider mb-1">Instrucciones</h2>
+      <p class="text-sm text-slate-300">
+        Cada pregunta muestra un sistema de tres desigualdades y su gráfica. Las tres rectas frontera dividen el plano en regiones marcadas con letras. Elige la <b>única región</b> cuyos puntos satisfacen las tres desigualdades al mismo tiempo: puedes hacer clic directamente sobre la región en la gráfica o en su letra. Recuerda: una recta <b>sólida</b> corresponde a $\le$ o $\ge$, y una recta <b>punteada</b> a $<$ o $>$.
+        Los ejercicios están categorizados en 4 niveles de dificultad: <span class="text-emerald-400 font-semibold">Easy</span>, <span class="text-amber-400 font-semibold">Medium</span>, <span class="text-orange-400 font-semibold">Hard</span> y <span class="text-rose-400 font-semibold">Very Hard</span>.
+      </p>
+    </div>
+
+    <!-- Quiz Container -->
+    <div id="quiz-container" class="space-y-6">
+      <!-- Dynamic Questions will be inserted here -->
+    </div>
+
+    <!-- Action Bar -->
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 flex justify-between items-center shadow-md">
+      <button id="submit-btn" onclick="submitExam(false)" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2">
+        <i class="fa-solid fa-paper-plane"></i> Finalizar y Enviar Examen
+      </button>
+      <div id="final-message" class="text-sm font-semibold text-emerald-400 hidden">
+        ¡Examen enviado con éxito a tu profesor!
+      </div>
+    </div>
+  </main>
+
+  <style>
+    .region { cursor: pointer; fill: transparent; transition: fill .15s; }
+    .region:hover { fill: rgba(129, 140, 248, 0.15); }
+    .region.selected { fill: rgba(129, 140, 248, 0.40); }
+    .region.correct { fill: rgba(16, 185, 129, 0.40); }
+    .region.wrong { fill: rgba(244, 63, 94, 0.40); }
+    .locked .region { cursor: default; }
+    .locked .region:hover:not(.selected):not(.correct):not(.wrong) { fill: transparent; }
+    .region-letter { pointer-events: none; font: 700 14px ui-sans-serif, system-ui, sans-serif; fill: #e2e8f0; }
+    .region-dot { pointer-events: none; fill: #0f172a; stroke: #475569; stroke-width: 1; }
+    .line-label { pointer-events: none; font: 600 12px ui-sans-serif, system-ui, sans-serif; paint-order: stroke; stroke: #0f172a; stroke-width: 4px; stroke-linejoin: round; }
+    .letter-option input:checked + span { background: #4f46e5; border-color: #818cf8; color: #fff; }
+  </style>
+
+  <script>
+    // URL de la Web App única (la misma para todos los miniquizzes)
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6lde7uLhk-KzJFedH0SF06vmEOqOAcvcXhsGP98imcgUGXVHh2v02OwbpwlVsNgcjwA/exec';
+
+    // Identificador del examen (se envía junto con los datos del alumno)
+    const EXAM_ID = 'Sistemas de desigualdades';
+
+    // Duración del examen en minutos
+    const EXAM_DURATION_MINUTES = 50;
+
+    let startTime = null;
+    let endTime = null;
+    let tabSwitches = 0;   // Contador de cambios de pestaña
+    let windowBlurs = 0;   // Contador de minimizado o pérdida de foco
+    let lastName1 = '';
+    let lastName2 = '';
+    let firstName = '';
+    let studentEmail = '';
+    let timerInterval = null;
+    let totalSeconds = EXAM_DURATION_MINUTES * 60;
+    let isSubmitted = false;
+
+    // Rastrear eventos de manera independiente
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && startTime !== null && !isSubmitted) {
+        tabSwitches++;
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (startTime !== null && !isSubmitted && !document.hidden) {
+        windowBlurs++;
+      }
+    });
+
+    function startExam(e) {
+      e.preventDefault();
+      lastName1 = document.getElementById('student-lastname1').value.trim();
+      lastName2 = document.getElementById('student-lastname2').value.trim();
+      firstName = document.getElementById('student-firstname').value.trim();
+      studentEmail = document.getElementById('student-email').value.trim();
+
+      if (!lastName1 || !lastName2 || !firstName || !studentEmail) return;
+
+      startTime = new Date();
+      document.getElementById('student-modal').classList.add('hidden');
+      renderQuiz();
+      startTimer();
+    }
+
+    function startTimer() {
+      const timerDisplay = document.getElementById('timer-display');
+
+      timerInterval = setInterval(() => {
+        totalSeconds--;
+
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        timerDisplay.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+        if (totalSeconds <= 300) { // Últimos 5 minutos en rojo
+          timerDisplay.classList.remove('text-amber-400');
+          timerDisplay.classList.add('text-rose-400', 'animate-pulse');
+        }
+
+        if (totalSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert('¡El tiempo ha finalizado! Tu examen será enviado automáticamente.');
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    // ------------------------------------------------------------------
+    // PREGUNTAS
+    // Cada recta frontera es  a·x + b·y = c.
+    // op:  1  → la desigualdad es  a·x + b·y ≥ c  (o >)
+    // op: -1  → la desigualdad es  a·x + b·y ≤ c  (o <)
+    // strict: true → recta punteada (< o >)
+    // label: texto de la recta en la gráfica (null = sin etiqueta)
+    // La región correcta y las letras se calculan automáticamente.
+    // ------------------------------------------------------------------
+    const VIEW = { xmin: -4, xmax: 8, ymin: -3, ymax: 8 };
+    const LINE_COLORS = ['#fbbf24', '#38bdf8', '#f472b6'];
+
+    const questionsData = [
+      // EASY
+      {
+        id: 1,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: String.raw`Las rectas ya están etiquetadas. ¿Qué región satisface el sistema? $$\begin{cases} x \ge 1 \\ y \ge 1 \\ x + y \le 6 \end{cases}$$`,
+        lines: [
+          { a: 1, b: 0, c: 1, op: 1,  strict: false, label: 'x = 1',     labelAt: [1.15, 7.45], anchor: 'start' },
+          { a: 0, b: 1, c: 1, op: 1,  strict: false, label: 'y = 1',     labelAt: [7.85, 1.25], anchor: 'end' },
+          { a: 1, b: 1, c: 6, op: -1, strict: false, label: 'x + y = 6', labelAt: [7.85, -2.55], anchor: 'end' }
+        ],
+        explanation: String.raw`<b>Paso 1:</b> Las tres desigualdades usan $\le$ o $\ge$, así que las tres rectas son sólidas.<br>
+          <b>Paso 2:</b> Lado de cada recta:<br>
+          • $x \ge 1$: a la <b>derecha</b> de $x = 1$.<br>
+          • $y \ge 1$: <b>arriba</b> de $y = 1$.<br>
+          • $x + y \le 6$: punto de prueba $(0,0)$: $0 \le 6$ ✓, así que es el lado del origen (abajo a la izquierda).<br>
+          <b>Paso 3:</b> Las tres condiciones se cumplen a la vez en el triángulo con vértices $(1,1)$, $(5,1)$ y $(1,5)$: la <b>región {R}</b>.`
+      },
+      // MEDIUM
+      {
+        id: 2,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: String.raw`Observa qué recta es sólida y cuál es punteada. ¿Qué región satisface el sistema? $$\begin{cases} y \ge 2 \\ y > x \\ x \ge -1 \end{cases}$$`,
+        lines: [
+          { a: 0,  b: 1, c: 2,  op: 1, strict: false, label: 'y = 2',  labelAt: [7.85, 2.25], anchor: 'end' },
+          { a: -1, b: 1, c: 0,  op: 1, strict: true,  label: 'y = x',  labelAt: [7.9, 6.35],  anchor: 'end' },
+          { a: 1,  b: 0, c: -1, op: 1, strict: false, label: 'x = −1', labelAt: [-1.15, 7.45], anchor: 'end' }
+        ],
+        explanation: String.raw`<b>Paso 1:</b> $y > x$ es estricta, por eso $y = x$ es <b>punteada</b>; las otras dos son sólidas.<br>
+          <b>Paso 2:</b> Lado de cada recta:<br>
+          • $y \ge 2$: <b>arriba</b> de $y = 2$.<br>
+          • $y > x$: punto de prueba $(0,1)$: $1 > 0$ ✓, así que es el lado de <b>arriba a la izquierda</b> de $y = x$.<br>
+          • $x \ge -1$: a la <b>derecha</b> de $x = -1$.<br>
+          <b>Paso 3:</b> La intersección es una región <b>no acotada</b>: empieza en el segmento de $(-1,2)$ a $(2,2)$ y se abre hacia arriba entre $x = -1$ y $y = x$. Es la <b>región {R}</b>. (El triángulo pequeño no es la respuesta: ahí $y \le 2$.)`
+      },
+      // HARD
+      {
+        id: 3,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: String.raw`Las rectas <b>no</b> están etiquetadas: identifica cada una usando la cuadrícula. ¿Qué región satisface el sistema? $$\begin{cases} 3x + 2y < 12 \\ y \ge x + 1 \\ y \ge -1 \end{cases}$$`,
+        lines: [
+          { a: 3,  b: 2, c: 12, op: -1, strict: true,  label: null },
+          { a: -1, b: 1, c: 1,  op: 1,  strict: false, label: null },
+          { a: 0,  b: 1, c: -1, op: 1,  strict: false, label: null }
+        ],
+        explanation: String.raw`<b>Paso 1: identificar las rectas.</b><br>
+          • $3x + 2y = 12$ corta los ejes en $(4,0)$ y $(0,6)$; es la <b>punteada</b> (desigualdad estricta).<br>
+          • $y = x + 1$ tiene pendiente $1$ y pasa por $(0,1)$.<br>
+          • $y = -1$ es la horizontal.<br>
+          <b>Paso 2: elegir el lado.</b><br>
+          • $3x + 2y < 12$: prueba $(0,0)$: $0 < 12$ ✓ → lado del origen.<br>
+          • $y \ge x + 1$: prueba $(0,0)$: $0 \ge 1$ ✗ → lado <b>opuesto</b> al origen (arriba a la izquierda).<br>
+          • $y \ge -1$: arriba de la horizontal.<br>
+          <b>Paso 3:</b> La región tiene vértices $(-2,-1)$ y $(2,3)$ y se abre hacia la izquierda, entre la punteada (arriba) y la horizontal (abajo): la <b>región {R}</b>. (El triángulo $3x+2y<12,\; y \le x+1,\; y \ge -1$ es la trampa.)`
+      },
+      // VERY HARD
+      {
+        id: 4,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: String.raw`Primero reescribe cada desigualdad despejando $y$ (o $x$). Cuidado con multiplicar o dividir entre un número negativo. ¿Qué región satisface el sistema? $$\begin{cases} 5 - x \le y \\ -2y \ge -x - 4 \\ -x < -4 \end{cases}$$`,
+        lines: [
+          { a: 1,  b: 1, c: 5, op: 1,  strict: false, label: null },
+          { a: -1, b: 2, c: 4, op: -1, strict: false, label: null },
+          { a: 1,  b: 0, c: 4, op: 1,  strict: true,  label: null }
+        ],
+        explanation: String.raw`<b>Paso 1: reescribir.</b><br>
+          • $5 - x \le y \;\Rightarrow\; y \ge 5 - x$ (recta por $(0,5)$ y $(5,0)$, sólida).<br>
+          • $-2y \ge -x - 4$: al dividir entre $-2$ el signo se <b>invierte</b>: $y \le \tfrac{1}{2}x + 2$ (recta por $(0,2)$ y $(4,4)$, sólida).<br>
+          • $-x < -4$: al multiplicar por $-1$ el signo se invierte: $x > 4$ (vertical <b>punteada</b>).<br>
+          <b>Paso 2: elegir el lado.</b> Arriba de $y = 5 - x$, abajo de $y = \tfrac12 x + 2$ y a la derecha de $x = 4$.<br>
+          <b>Paso 3:</b> En $x = 4$ la región va de $y = 1$ a $y = 4$ y se abre hacia la derecha: la <b>región {R}</b>. Quien olvida invertir el signo termina en el triángulo con vértices $(2,3)$, $(4,1)$, $(4,4)$ o en una región por arriba.`
+      }
+    ];
+
+    // ------------------------------------------------------------------
+    // GEOMETRÍA: calcular las regiones que forman las tres rectas
+    // ------------------------------------------------------------------
+    const LETTERS = 'ABCDEFGH';
+    const S = 36;      // pixeles por unidad
+    const M = 24;      // margen
+    const W = (VIEW.xmax - VIEW.xmin) * S + 2 * M;
+    const H = (VIEW.ymax - VIEW.ymin) * S + 2 * M;
+    const px = x => M + (x - VIEW.xmin) * S;
+    const py = y => M + (VIEW.ymax - y) * S;
+
+    // Recorta un polígono convexo quedándose con  sign·(a·x + b·y − c) ≥ 0
+    function clipPoly(poly, a, b, c, sign) {
+      const out = [];
+      const f = p => sign * (a * p[0] + b * p[1] - c);
+      for (let i = 0; i < poly.length; i++) {
+        const P = poly[i], Q = poly[(i + 1) % poly.length];
+        const fp = f(P), fq = f(Q);
+        if (fp >= 0) out.push(P);
+        if ((fp >= 0) !== (fq >= 0)) {
+          const t = fp / (fp - fq);
+          out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]);
+        }
+      }
+      return out;
+    }
+    function polyArea(p) {
+      let s = 0;
+      for (let i = 0; i < p.length; i++) { const A = p[i], B = p[(i + 1) % p.length]; s += A[0] * B[1] - B[0] * A[1]; }
+      return s / 2;
+    }
+    function polyCentroid(p) {
+      const A = polyArea(p); let cx = 0, cy = 0;
+      for (let i = 0; i < p.length; i++) {
+        const P = p[i], Q = p[(i + 1) % p.length], k = P[0] * Q[1] - Q[0] * P[1];
+        cx += (P[0] + Q[0]) * k; cy += (P[1] + Q[1]) * k;
+      }
+      return [cx / (6 * A), cy / (6 * A)];
+    }
+
+    // Devuelve las regiones ordenadas como se leen (de arriba hacia abajo, de izquierda a derecha)
+    function computeRegions(lines) {
+      const rect = [[VIEW.xmin, VIEW.ymin], [VIEW.xmax, VIEW.ymin], [VIEW.xmax, VIEW.ymax], [VIEW.xmin, VIEW.ymax]];
+      const regions = [];
+      for (let mask = 0; mask < (1 << lines.length); mask++) {
+        let poly = rect;
+        const signs = [];
+        lines.forEach((L, i) => {
+          const s = (mask >> i) & 1 ? 1 : -1;
+          signs.push(s);
+          poly = clipPoly(poly, L.a, L.b, L.c, s);
+        });
+        if (poly.length >= 3 && Math.abs(polyArea(poly)) > 0.3) {
+          regions.push({ poly, signs, center: polyCentroid(poly), correct: signs.every((s, j) => s === lines[j].op) });
+        }
+      }
+      regions.sort((r, q) => (Math.round(q.center[1]) - Math.round(r.center[1])) || (r.center[0] - q.center[0]));
+      return regions;
+    }
+
+    // Segmento visible de la recta a·x + b·y = c
+    function lineSegment(L) {
+      if (Math.abs(L.b) < 1e-9) { const x = L.c / L.a; return [[x, VIEW.ymin], [x, VIEW.ymax]]; }
+      const y = x => (L.c - L.a * x) / L.b;
+      return [[VIEW.xmin, y(VIEW.xmin)], [VIEW.xmax, y(VIEW.xmax)]];
+    }
+
+    function buildGraph(q, qIdx) {
+      let svg = `<svg id="graph-${qIdx}" viewBox="0 0 ${W} ${H}" class="w-full max-w-[480px] mx-auto block rounded-lg" style="background:#0f172a;font-family:ui-sans-serif,system-ui,sans-serif" role="img" aria-label="Gráfica de la pregunta ${qIdx + 1}">`;
+      svg += `<defs><clipPath id="clip-${qIdx}"><rect x="${px(VIEW.xmin)}" y="${py(VIEW.ymax)}" width="${(VIEW.xmax - VIEW.xmin) * S}" height="${(VIEW.ymax - VIEW.ymin) * S}"/></clipPath></defs>`;
+
+      // Cuadrícula
+      for (let x = VIEW.xmin; x <= VIEW.xmax; x++) svg += `<line x1="${px(x)}" y1="${py(VIEW.ymin)}" x2="${px(x)}" y2="${py(VIEW.ymax)}" stroke="#1e293b" stroke-width="1"/>`;
+      for (let y = VIEW.ymin; y <= VIEW.ymax; y++) svg += `<line x1="${px(VIEW.xmin)}" y1="${py(y)}" x2="${px(VIEW.xmax)}" y2="${py(y)}" stroke="#1e293b" stroke-width="1"/>`;
+
+      // Regiones (clicables)
+      q.regions.forEach((r, rIdx) => {
+        const pts = r.poly.map(p => `${px(p[0]).toFixed(1)},${py(p[1]).toFixed(1)}`).join(' ');
+        svg += `<polygon id="region-${qIdx}-${rIdx}" class="region" points="${pts}" onclick="selectAnswer(${qIdx}, ${rIdx})"><title>Región ${LETTERS[rIdx]}</title></polygon>`;
+      });
+
+      // Ejes y números
+      svg += `<line x1="${px(VIEW.xmin)}" y1="${py(0)}" x2="${px(VIEW.xmax)}" y2="${py(0)}" stroke="#64748b" stroke-width="1.5" pointer-events="none"/>`;
+      svg += `<line x1="${px(0)}" y1="${py(VIEW.ymin)}" x2="${px(0)}" y2="${py(VIEW.ymax)}" stroke="#64748b" stroke-width="1.5" pointer-events="none"/>`;
+      for (let x = VIEW.xmin; x <= VIEW.xmax; x++) if (x !== 0) svg += `<text x="${px(x)}" y="${py(0) + 13}" text-anchor="middle" font-size="10" fill="#94a3b8" pointer-events="none">${x}</text>`;
+      for (let y = VIEW.ymin; y <= VIEW.ymax; y++) if (y !== 0) svg += `<text x="${px(0) - 5}" y="${py(y) + 3.5}" text-anchor="end" font-size="10" fill="#94a3b8" pointer-events="none">${y}</text>`;
+      svg += `<text x="${px(0) - 5}" y="${py(0) + 13}" text-anchor="end" font-size="10" fill="#94a3b8" pointer-events="none">0</text>`;
+      svg += `<text x="${px(VIEW.xmax) + 4}" y="${py(0) + 4}" font-size="12" font-style="italic" fill="#cbd5e1" pointer-events="none">x</text>`;
+      svg += `<text x="${px(0)}" y="${py(VIEW.ymax) - 8}" text-anchor="middle" font-size="12" font-style="italic" fill="#cbd5e1" pointer-events="none">y</text>`;
+
+      // Rectas frontera
+      q.lines.forEach((L, i) => {
+        const [P, Q] = lineSegment(L);
+        const dash = L.strict ? 'stroke-dasharray="8 6"' : '';
+        svg += `<line x1="${px(P[0])}" y1="${py(P[1])}" x2="${px(Q[0])}" y2="${py(Q[1])}" stroke="${LINE_COLORS[i]}" stroke-width="2.5" ${dash} clip-path="url(#clip-${qIdx})" pointer-events="none"/>`;
+      });
+      q.lines.forEach((L, i) => {
+        if (L.label) svg += `<text class="line-label" x="${px(L.labelAt[0])}" y="${py(L.labelAt[1])}" text-anchor="${L.anchor}" fill="${LINE_COLORS[i]}">${L.label}</text>`;
+      });
+
+      // Letras de las regiones
+      q.regions.forEach((r, rIdx) => {
+        svg += `<circle class="region-dot" cx="${px(r.center[0])}" cy="${py(r.center[1])}" r="11"/>`;
+        svg += `<text class="region-letter" x="${px(r.center[0])}" y="${py(r.center[1]) + 5}" text-anchor="middle">${LETTERS[rIdx]}</text>`;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    // Preparar regiones, respuesta correcta y explicación de cada pregunta
+    questionsData.forEach(q => {
+      q.regions = computeRegions(q.lines);
+      q.correct = q.regions.findIndex(r => r.correct);
+      q.explanation = q.explanation.replace('{R}', LETTERS[q.correct]);
+    });
+
+    let userAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      questionsData.forEach((q, index) => {
+        const badgeColors = {
+          emerald: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+          amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+          orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+          rose: "bg-rose-500/10 text-rose-400 border-rose-500/20"
+        };
+
+        const card = document.createElement('div');
+        card.className = "bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-md transition-all";
+        card.id = `question-card-${index}`;
+
+        let optionsHTML = '';
+        q.regions.forEach((r, optIdx) => {
+          optionsHTML += `
+            <label id="label-${index}-${optIdx}" class="letter-option cursor-pointer rounded-lg border-2 border-transparent transition-colors">
+              <input type="radio" name="q-${index}" value="${optIdx}" onchange="selectAnswer(${index}, ${optIdx})" class="sr-only">
+              <span class="flex items-center justify-center w-11 h-11 rounded-md border border-slate-600 bg-slate-900/60 hover:bg-slate-700 font-bold text-slate-200 transition-colors">${LETTERS[optIdx]}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${badgeColors[q.diffColor]}">
+              ${q.difficulty}
+            </span>
+            <span class="text-xs text-slate-400">Pregunta ${index + 1} de ${questionsData.length}</span>
+          </div>
+          <div class="text-base sm:text-lg text-slate-100 font-medium mb-4">
+            ${q.question}
+          </div>
+          <div class="mb-4">${buildGraph(q, index)}</div>
+          <div class="text-xs text-slate-400 mb-2 text-center">Haz clic en la región de la gráfica o elige su letra:</div>
+          <div class="flex flex-wrap justify-center gap-2 mb-4">
+            ${optionsHTML}
+          </div>
+          <div id="explanation-${index}" class="hidden mt-4 p-4 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-300">
+            <div class="font-bold text-indigo-400 mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info"></i> Explicación Solución:
+            </div>
+            <div>${q.explanation}</div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+    }
+
+    function selectAnswer(questionIdx, optionIdx) {
+      if (isSubmitted) return;
+      userAnswers[questionIdx] = optionIdx;
+
+      // Sincronizar radio y región resaltada
+      const radio = document.querySelector(`input[name="q-${questionIdx}"][value="${optionIdx}"]`);
+      if (radio) radio.checked = true;
+      questionsData[questionIdx].regions.forEach((r, rIdx) => {
+        document.getElementById(`region-${questionIdx}-${rIdx}`).classList.toggle('selected', rIdx === optionIdx);
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const percentage = Math.round((answeredCount / questionsData.length) * 100);
+      document.getElementById('progress-display').innerText = `${percentage}%`;
+    }
+
+    function submitExam(isAutoSubmit = false) {
+      if (isSubmitted) return;
+
+      if (!isAutoSubmit && Object.keys(userAnswers).length < questionsData.length) {
+        if (!confirm("Aún no has respondido todas las preguntas. ¿Deseas enviar el examen de todos modos?")) {
+          return;
+        }
+      }
+
+      isSubmitted = true;
+      clearInterval(timerInterval);
+      endTime = new Date();
+
+      // Calcular puntaje final
+      let score = 0;
+      const answerLetters = [];
+      questionsData.forEach((q, idx) => {
+        document.getElementById(`graph-${idx}`).classList.add('locked');
+
+        const correctRegion = document.getElementById(`region-${idx}-${q.correct}`);
+        correctRegion.classList.remove('selected');
+        correctRegion.classList.add('correct');
+        const label = document.getElementById(`label-${idx}-${q.correct}`);
+        if (label) label.classList.add('border-emerald-500');
+
+        if (userAnswers[idx] === q.correct) {
+          score++;
+        } else if (userAnswers.hasOwnProperty(idx)) {
+          const wrongRegion = document.getElementById(`region-${idx}-${userAnswers[idx]}`);
+          wrongRegion.classList.remove('selected');
+          wrongRegion.classList.add('wrong');
+          const wrongLabel = document.getElementById(`label-${idx}-${userAnswers[idx]}`);
+          if (wrongLabel) wrongLabel.classList.add('border-rose-500');
+        }
+        answerLetters.push(userAnswers.hasOwnProperty(idx) ? LETTERS[userAnswers[idx]] : '-');
+
+        // Mostrar explicación
+        const exp = document.getElementById(`explanation-${idx}`);
+        if (exp) exp.classList.remove('hidden');
+
+        // Deshabilitar radio buttons
+        const inputs = document.getElementsByName(`q-${idx}`);
+        inputs.forEach(i => i.disabled = true);
+      });
+
+      const percentage = Math.round((score / questionsData.length) * 100);
+
+      // Mostrar el puntaje al alumno únicamente tras enviar
+      document.getElementById('score-display').innerText = `${score} / ${questionsData.length}`;
+      document.getElementById('score-container').classList.remove('hidden');
+
+      // Preparar objeto de envío (mismos campos que el examen anterior + exam y answers)
+      const payload = {
+        lastName1: lastName1,
+        lastName2: lastName2,
+        firstName: firstName,
+        studentEmail: studentEmail,
+        startTime: startTime.toLocaleTimeString(),
+        endTime: endTime.toLocaleTimeString(),
+        tabSwitches: tabSwitches,
+        windowBlurs: windowBlurs,
+        score: score,
+        total: questionsData.length,
+        percentage: percentage,
+        exam: EXAM_ID,
+        answers: answerLetters.join(' ')
+      };
+
+      // Deshabilitar botón de envío
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Enviando...";
+
+      // Enviar datos mediante fetch
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'text/plain'
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        submitBtn.classList.add('hidden');
+        document.getElementById('final-message').classList.remove('hidden');
+      })
+      .catch(error => {
+        console.error('Error enviando datos:', error);
+        alert('Hubo un error al enviar las respuestas. Revisa tu conexión.');
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Reintentar Envío";
+      });
+    }
+  </script>
+</body>
+</html>

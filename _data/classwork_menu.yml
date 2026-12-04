@@ -1,6 +1,10 @@
 - topic: "Topic 1: Number"
   id: "topic-1"
   challenges: 
+    - id: "t1-ratios"
+      title: "Ratios"
+      subtitle: "a : b and a : b : c"
+      file: "classwork-ratios.html"
     # - id: "t1-exponents"
     #   title: "Laws of Exponents"
     #   subtitle: "Powers"

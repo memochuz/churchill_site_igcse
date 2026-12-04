@@ -58,6 +58,10 @@
 - topic: "Topic 6: Mensuration"
   id: "topic-6"
   challenges: 
+    - id: "t6-mensuration"
+      title: "Areas and Volumes"
+      subtitle: "Compound Shapes and Solids"
+      file: "classwork-mensuration.html"
 
 - topic: "Topic 7: Trigonometry"
   id: "topic-7"

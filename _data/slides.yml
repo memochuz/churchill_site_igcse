@@ -1,4 +1,4 @@
-- topic: "Topic 1: Algebra & Numbers"
+- topic: "Topic 1: Number"
   id: "topic-1"
   slides:
     - id: "t1-lcm-gcf"
@@ -9,13 +9,8 @@
     - id: "t1-fractions"
       title: "Fractions"
       subtitle: "Addition, Multiplication & Division"
-      file: "fractions.pdf" 
+      file: "fractions.pdf"
       exercises: "class-exercise-fractions.pdf"
-    - id: "t1-algebraic-expansion"
-      title: "Algebraic Expansion"
-      subtitle: "Binomial Expansion & FOIL Method"
-      file: "multiplication.pdf"  
-      exercises: "class-exercise-binomial-foil-method.pdf"
     - id: "t1-exponents"
       title: "Laws of Exponents"
       subtitle: "Powers"
@@ -41,6 +36,15 @@
       subtitle: "Understanding Precision"
       file: "significant-figures.pdf"
       exercises: "class-exercise-significant-figures.pdf"
+
+- topic: "Topic 2: Algebra"
+  id: "topic-2"
+  slides:
+    - id: "t1-algebraic-expansion"
+      title: "Algebraic Expansion"
+      subtitle: "Binomial Expansion & FOIL Method"
+      file: "multiplication.pdf"
+      exercises: "class-exercise-binomial-foil-method.pdf"
     - id: "t1-isolating-variables"
       title: "Rearranging Variables"
       subtitle: "Isolating Variables"
@@ -48,11 +52,16 @@
       exercises: "class-exercise-despejes.pdf"
     - id: "t1-sequences"
       title: "Sequences"
-      subtitle: "Arithmetic &  Geometric"
+      subtitle: "Arithmetic & Geometric"
       file: "sequences.pdf"
       exercises: "class-exercise-sequences.pdf"
-- topic: "Topic 2: Coordinate Geometry"
-  id: "topic-2"
+
+- topic: "Topic 3: Functions"
+  id: "topic-3"
+  slides:
+
+- topic: "Topic 4: Coordinate Geometry"
+  id: "topic-4"
   slides:
     - id: "t2-coordinates"
       title: "The Cartesian Plane & Coordinates"
@@ -89,52 +98,43 @@
       subtitle: "Mixed Problem-Solving Workshop"
       file: "problem-solving-workshop-coordinate-geometry.pdf"
       exercises: ".pdf"
-# - topic: "Topic 2: Coordinate Geometry"
-#   id: "topic-2"
-#   slides:
-#     - id: "t2-coordinates"
-#       title: "Coordinates"
-#       subtitle: "Table of Values"
-#       file: ".pdf"
-#       exercises: ".pdf"
-#     - id: "t2-lines"
-#       title: "Graphing Linear Equations"
-#       subtitle: "Gradient and y-Intercept"
-#       file: ".pdf"
-#       exercises: ".pdf"
-#     - id: "t2-system-eq"
-#       title: "System of Equations"
-#       subtitle: "Simultaneaus Equations"
-#       file: ".pdf"
-#       exercises: ".pdf"
-#     - id: "t2-linear-inequalities"
-#       title: "Linear Inequalities"
-#       subtitle: "Half Planes"
-#       file: ".pdf"
-#       exercises: ".pdf"
-#     - id: "t2-distance-midpoints-eq"
-#       title: "Distance, Midpoints and Equations"
-#       subtitle: "Equations of the Line"
-#       file: ".pdf"
-#       exercises: ".pdf"
-#     - id: "t2-parallel-perpendicular"
-#       title: "Parallel and Perperdicular Lines"
-#       subtitle: "Gradients"
-#       file: ".pdf"
-#       exercises: ".pdf"
-#     - id: "t2-exercises"
-#       title: "Exercises"
-#       subtitle: "Workshop"
-#       file: ".pdf"
-#       exercises: ".pdf"
-# - topic: "Topic 2: Geometry & Trigonometry"
-#   id: "topic-2"
-#   slides:
-#     - id: "t2-trig"
-#       title: "Trigonometric Ratios"
-#       subtitle: "Sine & Cosine Rules"
-#       file: "topic2_trig.pdf"
-#     - id: "t2-vectors"
-#       title: "Vector Geometry"
-#       subtitle: "2D and 3D Vectors"
-#       file: "topic2_vectors.pdf"
+
+- topic: "Topic 5: Geometry"
+  id: "topic-5"
+  slides:
+
+- topic: "Topic 6: Mensuration"
+  id: "topic-6"
+  slides:
+
+- topic: "Topic 7: Trigonometry"
+  id: "topic-7"
+  slides:
+    # - id: "t2-trig"
+    #   title: "Trigonometric Ratios"
+    #   subtitle: "Sine & Cosine Rules"
+    #   file: "topic2_trig.pdf"
+
+- topic: "Topic 8: Vectors and Transformations"
+  id: "topic-8"
+  slides:
+    # - id: "t2-vectors"
+    #   title: "Vector Geometry"
+    #   subtitle: "2D and 3D Vectors"
+    #   file: "topic2_vectors.pdf"
+
+- topic: "Topic 9: Probability"
+  id: "topic-9"
+  slides:
+
+- topic: "Topic 10: Statistics"
+  id: "topic-10"
+  slides:
+
+- topic: "Topic 11: Skills: Using Your Graphic Display Calculator"
+  id: "topic-11"
+  slides:
+
+- topic: "Topic 12: Skills: Investigations and Modelling"
+  id: "topic-12"
+  slides:

@@ -54,6 +54,11 @@
       title: "Similarity"
       subtitle: "Similar Figures"
       file: "classwork-similarity.html"
+    
+    - id: "t5-combined"
+      title: "Similarity, Areas, Volumes and Ratios"
+      subtitle: "Combined Problems"
+      file: "classwork-mixed-ratios-similarity-mensuration.html"
 
 - topic: "Topic 6: Mensuration"
   id: "topic-6"

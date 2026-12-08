@@ -101,3 +101,12 @@
       title: "Semester 1 Review"
       subtitle: "Combined Problems • 40 min"
       file: "classwork-semester-1-review.html"
+
+- topic: "Topic 14: IB"
+  id: "topic-14"
+  challenges:
+
+    - id: "t14-derivatives-rules"
+      title: "Derivatives and Rules"
+      subtitle: "Basic Differentiation • 40 min"
+      file: "classwork-derivatives-rules.html"

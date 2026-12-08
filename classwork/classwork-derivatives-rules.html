@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IB Math AA SL: Derivatives Quiz</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Student Info Modal -->
+  <div id="student-modal" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <h2 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+        <i class="fa-solid fa-user-graduate"></i> Student Details
+      </h2>
+      <p class="text-sm text-slate-300">Enter your details before starting the assessment. The <b>35-minute</b> timer will begin once you click start.</p>
+
+      <!-- Warning Box Anti-Cheat -->
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-amber-200 text-xs space-y-1">
+        <div class="font-bold flex items-center gap-1.5 text-amber-400">
+          <i class="fa-solid fa-triangle-exclamation"></i> ACADEMIC INTEGRITY NOTICE
+        </div>
+        <p>
+          This exam automatically tracks and records every instance of <b>tab switching, window minimizing, or loss of focus</b>. These logs will be submitted directly to your teacher along with your responses.
+        </p>
+      </div>
+
+      <form id="start-form" onsubmit="startExam(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">First Surname</label>
+          <input type="text" id="student-lastname1" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Second Surname</label>
+          <input type="text" id="student-lastname2" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">First Name(s)</label>
+          <input type="text" id="student-firstname" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email Address</label>
+          <input type="email" id="student-email" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 mt-2">
+          <i class="fa-solid fa-play"></i> Start Exam
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-slate-800 border-b border-slate-700 shadow-lg py-4 px-6 sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+          <i class="fa-solid fa-chart-line"></i> Derivatives Quiz: IB Math AA SL
+        </h1>
+        <p class="text-xs text-slate-400">Power • Chain • Product • Quotient • Second derivatives • 20 Questions • 35 min • No GDC</p>
+      </div>
+      <div class="flex items-center gap-4 bg-slate-900 px-4 py-2 rounded-lg border border-slate-700">
+        <!-- Timer -->
+        <div class="text-right">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Time Remaining</div>
+          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">40:00</div>
+        </div>
+        <div class="h-8 w-px bg-slate-700"></div>
+        <!-- Progress -->
+        <div class="text-right">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Progress</div>
+          <div id="progress-display" class="text-lg font-bold text-emerald-400">0%</div>
+        </div>
+        <!-- Score -->
+        <div id="score-container" class="hidden flex items-center gap-4">
+          <div class="h-8 w-px bg-slate-700"></div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Score</div>
+            <div id="score-display" class="text-lg font-bold text-indigo-400">0 / 20</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Quiz Container -->
+    <div id="quiz-container" class="space-y-6">
+      <!-- Dynamic Questions will be inserted here -->
+    </div>
+
+    <!-- Action Bar -->
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 flex justify-between items-center shadow-md">
+      <button id="submit-btn" onclick="submitExam(false)" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2">
+        <i class="fa-solid fa-paper-plane"></i> Submit Exam
+      </button>
+      <div id="final-message" class="text-sm font-semibold text-emerald-400 hidden">
+        Exam submitted successfully to your teacher!
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6lde7uLhk-KzJFedH0SF06vmEOqOAcvcXhsGP98imcgUGXVHh2v02OwbpwlVsNgcjwA/exec';
+
+    // Nombre de la pestaña donde se guardarán los resultados de este quiz
+    const EXAM_ID = 'Derivatives';
+    const EXAM_DURATION_MINUTES = 35;
+
+    let startTime = null;
+    let endTime = null;
+    let tabSwitches = 0;
+    let windowBlurs = 0;
+    let lastName1 = '';
+    let lastName2 = '';
+    let firstName = '';
+    let studentEmail = '';
+    let timerInterval = null;
+    let totalSeconds = EXAM_DURATION_MINUTES * 60;
+    let isSubmitted = false;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && startTime !== null && !isSubmitted) {
+        tabSwitches++;
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (startTime !== null && !isSubmitted && !document.hidden) {
+        windowBlurs++;
+      }
+    });
+
+
+    function startExam(e) {
+      e.preventDefault();
+      lastName1 = document.getElementById('student-lastname1').value.trim();
+      lastName2 = document.getElementById('student-lastname2').value.trim();
+      firstName = document.getElementById('student-firstname').value.trim();
+      studentEmail = document.getElementById('student-email').value.trim();
+
+      if (!lastName1 || !lastName2 || !firstName || !studentEmail) return;
+
+      startTime = new Date();
+      document.getElementById('student-modal').classList.add('hidden');
+      renderQuiz();
+      startTimer();
+    }
+
+    function startTimer() {
+      const timerDisplay = document.getElementById('timer-display');
+
+      timerInterval = setInterval(() => {
+        totalSeconds--;
+
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        timerDisplay.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+        if (totalSeconds <= 300) {
+          timerDisplay.classList.remove('text-amber-400');
+          timerDisplay.classList.add('text-rose-400', 'animate-pulse');
+        }
+
+        if (totalSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert('Time is up! Your exam will be submitted automatically.');
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    // ------------------------------------------------------------------
+    // QUESTIONS: IB Mathematics AA SL, Differentiation rules (mixed)
+    // ------------------------------------------------------------------
+    const TABLE_FG = `
+      <table class="mx-auto text-sm border border-slate-600 rounded-lg overflow-hidden">
+        <thead class="bg-slate-900/80 text-indigo-300">
+          <tr><th class="px-4 py-1.5 border border-slate-700">$x$</th><th class="px-4 py-1.5 border border-slate-700">$f(x)$</th><th class="px-4 py-1.5 border border-slate-700">$f'(x)$</th><th class="px-4 py-1.5 border border-slate-700">$g(x)$</th><th class="px-4 py-1.5 border border-slate-700">$g'(x)$</th></tr>
+        </thead>
+        <tbody class="text-center text-slate-200">
+          <tr><td class="px-4 py-1.5 border border-slate-700">$1$</td><td class="px-4 py-1.5 border border-slate-700">$2$</td><td class="px-4 py-1.5 border border-slate-700">$3$</td><td class="px-4 py-1.5 border border-slate-700">$2$</td><td class="px-4 py-1.5 border border-slate-700">$4$</td></tr>
+          <tr><td class="px-4 py-1.5 border border-slate-700">$2$</td><td class="px-4 py-1.5 border border-slate-700">$5$</td><td class="px-4 py-1.5 border border-slate-700">$-2$</td><td class="px-4 py-1.5 border border-slate-700">$1$</td><td class="px-4 py-1.5 border border-slate-700">$6$</td></tr>
+        </tbody>
+      </table>`;
+
+    const questionsData = [
+      // ================= EASY =================
+      {
+        id: 1,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: String.raw`<span class='text-xs text-slate-400'>[Power rule • Negative and fractional powers]</span><br>Differentiate: $$f(x) = 2x^5 - \dfrac{3}{x^2} + 6\sqrt{x}$$`,
+        options: [
+          String.raw`$f'(x) = 10x^4 - \dfrac{6}{x^3} + \dfrac{3}{\sqrt{x}}$`,
+          String.raw`$f'(x) = 10x^4 + \dfrac{6}{x^3} + 3\sqrt{x}$`,
+          String.raw`$f'(x) = 10x^4 + \dfrac{6}{x^3} + \dfrac{3}{\sqrt{x}}$`,
+          String.raw`$f'(x) = 10x^4 + \dfrac{6}{x^3} + \dfrac{6}{\sqrt{x}}$`
+        ],
+        correct: 2,
+        explanation: String.raw`<b>Step 1, rewrite as powers:</b> $f(x) = 2x^5 - 3x^{-2} + 6x^{\frac12}$.<br><b>Step 2, power rule</b> $\tfrac{d}{dx}x^n = nx^{n-1}$: $10x^4$, $\;(-3)(-2)x^{-3} = 6x^{-3}$, $\;6 \cdot \tfrac12 x^{-\frac12} = 3x^{-\frac12}$.<br><b>Result:</b> $f'(x) = 10x^4 + \dfrac{6}{x^3} + \dfrac{3}{\sqrt{x}}$.`
+      },
+      {
+        id: 2,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: String.raw`<span class='text-xs text-slate-400'>[Simplify first • Power rule]</span><br>Find $f'(x)$ for $$f(x) = \dfrac{3x^4 - 2x}{x^2}$$`,
+        options: [
+          String.raw`$6x + \dfrac{2}{x^2}$`,
+          String.raw`$6x^2 - \dfrac{1}{x}$`,
+          String.raw`$6x - \dfrac{2}{x^2}$`,
+          String.raw`$6x + \dfrac{2}{x}$`
+        ],
+        correct: 0,
+        explanation: String.raw`<b>Step 1, divide each term by $x^2$:</b> $f(x) = 3x^2 - 2x^{-1}$.<br><b>Step 2:</b> $f'(x) = 6x + 2x^{-2} = 6x + \dfrac{2}{x^2}$.`
+      },
+      {
+        id: 3,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: String.raw`<span class='text-xs text-slate-400'>[Standard derivatives: $e^x$, $\ln x$, $\sin x$, $\cos x$]</span><br>Differentiate: $$y = 3e^x - 4\ln x + 2\sin x - \cos x$$`,
+        options: [
+          String.raw`$3e^x - \dfrac4x + 2\cos x - \sin x$`,
+          String.raw`$3xe^{x-1} - \dfrac4x + 2\cos x + \sin x$`,
+          String.raw`$3e^x - \dfrac4x - 2\cos x + \sin x$`,
+          String.raw`$3e^x - \dfrac4x + 2\cos x + \sin x$`
+        ],
+        correct: 3,
+        explanation: String.raw`<b>Standard results:</b> $(e^x)' = e^x$, $(\ln x)' = \tfrac1x$, $(\sin x)' = \cos x$, $(\cos x)' = -\sin x$.<br><b>So:</b> $3e^x - \dfrac4x + 2\cos x - (-\sin x) = 3e^x - \dfrac4x + 2\cos x + \sin x$.`
+      },
+      {
+        id: 4,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: String.raw`<span class='text-xs text-slate-400'>[Power rule • Evaluating a derivative]</span><br>Given $f(x) = x^3 - 4x^2 + 5$, find $f'(2)$.`,
+        options: [
+          String.raw`$-3$`,
+          String.raw`$-4$`,
+          String.raw`$1$`,
+          String.raw`$4$`
+        ],
+        correct: 1,
+        explanation: String.raw`<b>Step 1:</b> $f'(x) = 3x^2 - 8x$ (the constant $5$ disappears).<br><b>Step 2:</b> $f'(2)$: $3(4) - 8(2) = 12 - 16 = -4$.`
+      },
+      {
+        id: 5,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: String.raw`<span class='text-xs text-slate-400'>[Chain rule]</span><br>Differentiate: $$y = (3x - 5)^4$$`,
+        options: [
+          String.raw`$4(3x - 5)^3$`,
+          String.raw`$12(3x - 5)^4$`,
+          String.raw`$12(3x - 5)^3$`,
+          String.raw`$12x(3x - 5)^3$`
+        ],
+        correct: 2,
+        explanation: String.raw`<b>Chain rule:</b> outer $u^4 \to 4u^3$, inner $u = 3x - 5 \to u' = 3$.<br>$\dfrac{dy}{dx} = 4(3x - 5)^3 \times 3 = 12(3x - 5)^3$.`
+      },
+
+      // ================= MEDIUM =================
+      {
+        id: 6,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: String.raw`<span class='text-xs text-slate-400'>[Chain rule with $\ln$]</span><br>Differentiate: $$f(x) = \ln\left(5x^2 + 1\right)$$`,
+        options: [
+          String.raw`$\dfrac{10x}{5x^2 + 1}$`,
+          String.raw`$\dfrac{1}{5x^2 + 1}$`,
+          String.raw`$10x\ln\left(5x^2 + 1\right)$`,
+          String.raw`$\dfrac{1}{10x}$`
+        ],
+        correct: 0,
+        explanation: String.raw`<b>Rule:</b> $\dfrac{d}{dx}\ln(u) = \dfrac{u'}{u}$.<br>$u = 5x^2 + 1$, $u' = 10x$, so $f'(x) = \dfrac{10x}{5x^2 + 1}$.`
+      },
+      {
+        id: 7,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: String.raw`<span class='text-xs text-slate-400'>[Chain rule twice • Trigonometric]</span><br>Differentiate: $$y = \sin^3(2x)$$`,
+        options: [
+          String.raw`$3\sin^2(2x)\cos(2x)$`,
+          String.raw`$6\sin^2(2x)$`,
+          String.raw`$-6\sin^2(2x)\cos(2x)$`,
+          String.raw`$6\sin^2(2x)\cos(2x)$`
+        ],
+        correct: 3,
+        explanation: String.raw`<b>Three layers:</b> $y = u^3$, $u = \sin v$, $v = 2x$.<br>$\dfrac{dy}{dx} = 3u^2 \cdot \cos v \cdot 2 = 3\sin^2(2x) \cdot \cos(2x) \cdot 2 = 6\sin^2(2x)\cos(2x)$.`
+      },
+      {
+        id: 8,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: String.raw`<span class='text-xs text-slate-400'>[Product rule • Chain rule]</span><br>Differentiate and factorise: $$f(x) = x^2 e^{3x}$$`,
+        options: [
+          String.raw`$6xe^{3x}$`,
+          String.raw`$xe^{3x}(3x + 2)$`,
+          String.raw`$xe^{3x}(x + 2)$`,
+          String.raw`$xe^{3x}(2 - 3x)$`
+        ],
+        correct: 1,
+        explanation: String.raw`<b>Product rule:</b> $(uv)' = u'v + uv'$ with $u = x^2$, $u' = 2x$, $v = e^{3x}$, $v' = 3e^{3x}$ (chain).<br>$f'(x) = 2xe^{3x} + 3x^2e^{3x} = xe^{3x}(2 + 3x)$.`
+      },
+      {
+        id: 9,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: String.raw`<span class='text-xs text-slate-400'>[Quotient rule]</span><br>Differentiate and simplify: $$y = \dfrac{2x + 1}{x - 3}$$`,
+        options: [
+          String.raw`$\dfrac{7}{(x - 3)^2}$`,
+          String.raw`$2$`,
+          String.raw`$\dfrac{-7}{(x - 3)^2}$`,
+          String.raw`$\dfrac{-5}{(x - 3)^2}$`
+        ],
+        correct: 2,
+        explanation: String.raw`<b>Quotient rule:</b> $\left(\dfrac{u}{v}\right)' = \dfrac{vu' - uv'}{v^2}$ with $u = 2x + 1$, $u' = 2$, $v = x - 3$, $v' = 1$.<br>$y' = \dfrac{2(x - 3) - (2x + 1)(1)}{(x - 3)^2} = \dfrac{2x - 6 - 2x - 1}{(x - 3)^2} = \dfrac{-7}{(x - 3)^2}$.`
+      },
+      {
+        id: 10,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: String.raw`<span class='text-xs text-slate-400'>[Product rule • Chain rule • Simplifying]</span><br>Differentiate and write as a single fraction: $$f(x) = x\sqrt{4x + 1}$$`,
+        options: [
+          String.raw`$\dfrac{2}{\sqrt{4x + 1}}$`,
+          String.raw`$\dfrac{2x + 1}{\sqrt{4x + 1}}$`,
+          String.raw`$\dfrac{9x + 2}{2\sqrt{4x + 1}}$`,
+          String.raw`$\dfrac{6x + 1}{\sqrt{4x + 1}}$`
+        ],
+        correct: 3,
+        explanation: String.raw`<b>Step 1:</b> $u = x$, $u' = 1$; $v = (4x + 1)^{\frac12}$, $v' = \tfrac12(4x + 1)^{-\frac12} \cdot 4 = \dfrac{2}{\sqrt{4x + 1}}$.<br><b>Step 2:</b> $f'(x) = \sqrt{4x + 1} + \dfrac{2x}{\sqrt{4x + 1}}$.<br><b>Step 3, common denominator:</b> $\dfrac{(4x + 1) + 2x}{\sqrt{4x + 1}} = \dfrac{6x + 1}{\sqrt{4x + 1}}$.`
+      },
+      {
+        id: 11,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: String.raw`<span class='text-xs text-slate-400'>[Second derivative • Product rule]</span><br>Find $f''(x)$ for $$f(x) = x^2\ln x$$`,
+        options: [
+          String.raw`$2\ln x + 3$`,
+          String.raw`$2x\ln x + x$`,
+          String.raw`$2\ln x + 1$`,
+          String.raw`$2\ln x + 2$`
+        ],
+        correct: 0,
+        explanation: String.raw`<b>First derivative (product):</b> $f'(x) = 2x\ln x + x^2 \cdot \tfrac1x = 2x\ln x + x$.<br><b>Second derivative:</b> $(2x\ln x)' = 2\ln x + 2x \cdot \tfrac1x = 2\ln x + 2$ (product again), and $(x)' = 1$.<br>$f''(x) = 2\ln x + 3$.`
+      },
+
+      // ================= HARD =================
+      {
+        id: 12,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: String.raw`<span class='text-xs text-slate-400'>[Chain rule twice • $e^x$ • Trigonometric]</span><br>Differentiate: $$y = e^{\cos(3x)}$$`,
+        options: [
+          String.raw`$-\sin(3x)\,e^{\cos(3x)}$`,
+          String.raw`$-3\sin(3x)\,e^{\cos(3x)}$`,
+          String.raw`$3\sin(3x)\,e^{\cos(3x)}$`,
+          String.raw`$e^{-3\sin(3x)}$`
+        ],
+        correct: 1,
+        explanation: String.raw`<b>Rule:</b> $\dfrac{d}{dx}e^{u} = u'e^{u}$, so differentiate the exponent and keep $e^{u}$ unchanged.<br><b>Exponent:</b> $u = \cos(3x)$, $u' = -\sin(3x) \cdot 3 = -3\sin(3x)$ (chain again).<br><b>Result:</b> $y' = -3\sin(3x)\,e^{\cos(3x)}$.`
+      },
+      {
+        id: 13,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: String.raw`<span class='text-xs text-slate-400'>[Quotient rule • Chain rule • Simplifying]</span><br>Differentiate and simplify fully: $$y = \dfrac{x}{\sqrt{x^2 + 1}}$$`,
+        options: [
+          String.raw`$\dfrac{1}{x^2 + 1}$`,
+          String.raw`$\dfrac{\sqrt{x^2 + 1}}{x}$`,
+          String.raw`$\dfrac{1}{\left(x^2 + 1\right)^{\frac32}}$`,
+          String.raw`$\dfrac{2x^2 + 1}{\left(x^2 + 1\right)^{\frac32}}$`
+        ],
+        correct: 2,
+        explanation: String.raw`<b>Step 1:</b> $u = x$, $u' = 1$; $v = (x^2 + 1)^{\frac12}$, $v' = \tfrac12(x^2 + 1)^{-\frac12} \cdot 2x = \dfrac{x}{\sqrt{x^2 + 1}}$.<br><b>Step 2, quotient rule:</b> $y' = \dfrac{\sqrt{x^2 + 1} - x \cdot \dfrac{x}{\sqrt{x^2 + 1}}}{x^2 + 1}$.<br><b>Step 3:</b> multiply top and bottom by $\sqrt{x^2 + 1}$: $\dfrac{(x^2 + 1) - x^2}{(x^2 + 1)^{\frac32}} = \dfrac{1}{(x^2 + 1)^{\frac32}}$.`
+      },
+      {
+        id: 14,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: String.raw`<span class='text-xs text-slate-400'>[Second derivative • Chain rule • Product rule]</span><br>Find $f''(x)$ for $$f(x) = e^{x^2}$$`,
+        options: [
+          String.raw`$2e^{x^2}\left(1 + 2x^2\right)$`,
+          String.raw`$4x^2e^{x^2}$`,
+          String.raw`$2e^{x^2}(1 + x)$`,
+          String.raw`$2xe^{x^2}$`
+        ],
+        correct: 0,
+        explanation: String.raw`<b>First derivative (chain):</b> $f'(x) = 2x\,e^{x^2}$.<br><b>Second derivative (product + chain):</b> $u = 2x$, $u' = 2$; $v = e^{x^2}$, $v' = 2xe^{x^2}$.<br>$f''(x) = 2e^{x^2} + 2x \cdot 2xe^{x^2} = 2e^{x^2} + 4x^2e^{x^2} = 2e^{x^2}(1 + 2x^2)$.`
+      },
+      {
+        id: 15,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: String.raw`<span class='text-xs text-slate-400'>[Quotient rule • $\ln x$ • Simplifying]</span><br>Differentiate and simplify fully: $$y = \dfrac{\ln x}{x^2}$$`,
+        options: [
+          String.raw`$\dfrac{2\ln x - 1}{x^3}$`,
+          String.raw`$\dfrac{1}{2x^2}$`,
+          String.raw`$\dfrac{1 - 2\ln x}{x^4}$`,
+          String.raw`$\dfrac{1 - 2\ln x}{x^3}$`
+        ],
+        correct: 3,
+        explanation: String.raw`<b>Quotient rule:</b> $u = \ln x$, $u' = \tfrac1x$; $v = x^2$, $v' = 2x$.<br>$y' = \dfrac{x^2 \cdot \tfrac1x - \ln x \cdot 2x}{x^4} = \dfrac{x - 2x\ln x}{x^4}$.<br><b>Cancel a factor $x$:</b> $\dfrac{x(1 - 2\ln x)}{x^4} = \dfrac{1 - 2\ln x}{x^3}$.`
+      },
+      {
+        id: 16,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: String.raw`<span class='text-xs text-slate-400'>[Product rule • Chain rule • $e^x$ and trigonometric]</span><br>Differentiate and factorise: $$y = e^{2x}\sin(3x)$$`,
+        options: [
+          String.raw`$6e^{2x}\cos(3x)$`,
+          String.raw`$e^{2x}\big(2\sin(3x) + 3\cos(3x)\big)$`,
+          String.raw`$e^{2x}\big(2\sin(3x) - 3\cos(3x)\big)$`,
+          String.raw`$e^{2x}\big(\sin(3x) + \cos(3x)\big)$`
+        ],
+        correct: 1,
+        explanation: String.raw`<b>Product rule:</b> $u = e^{2x}$, $u' = 2e^{2x}$; $v = \sin(3x)$, $v' = 3\cos(3x)$ (both by the chain rule).<br>$y' = 2e^{2x}\sin(3x) + 3e^{2x}\cos(3x) = e^{2x}\big(2\sin(3x) + 3\cos(3x)\big)$.`
+      },
+      {
+        id: 17,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: String.raw`<span class='text-xs text-slate-400'>[Laws of logarithms • Chain rule with $\ln$]</span><br>Differentiate and write as a single fraction: $$y = \ln\left(\dfrac{x^2}{3x + 1}\right)$$`,
+        options: [
+          String.raw`$\dfrac{3x + 2}{x(3x + 1)}$`,
+          String.raw`$\dfrac{3x + 1}{x^2}$`,
+          String.raw`$\dfrac{5x + 2}{x(3x + 1)}$`,
+          String.raw`$\dfrac{9x + 2}{x(3x + 1)}$`
+        ],
+        correct: 0,
+        explanation: String.raw`<b>Step 1, log laws first:</b> $y = \ln(x^2) - \ln(3x + 1) = 2\ln x - \ln(3x + 1)$.<br><b>Step 2:</b> $y' = \dfrac{2}{x} - \dfrac{3}{3x + 1}$.<br><b>Step 3, single fraction:</b> $\dfrac{2(3x + 1) - 3x}{x(3x + 1)} = \dfrac{3x + 2}{x(3x + 1)}$.`
+      },
+
+      // ================= VERY HARD =================
+      {
+        id: 18,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: String.raw`<span class='text-xs text-slate-400'>[Product rule • Chain rule • Values from a table]</span><br>The table gives values of $f$, $f'$, $g$ and $g'$. Let $h(x) = x^2 f\big(g(x)\big)$. Find $h'(1)$.`,
+        figure: TABLE_FG,
+        options: [
+          String.raw`$-8$`,
+          String.raw`$22$`,
+          String.raw`$2$`,
+          String.raw`$-4$`
+        ],
+        correct: 2,
+        explanation: String.raw`<b>Product + chain:</b> $h'(x) = 2x \cdot f\big(g(x)\big) + x^2 \cdot f'\big(g(x)\big) \cdot g'(x)$.<br><b>At $x = 1$:</b> $g(1) = 2$, so $f\big(g(1)\big) = f(2) = 5$ and $f'\big(g(1)\big) = f'(2) = -2$; $g'(1) = 4$.<br>$h'(1) = 2(1)(5) + (1)^2(-2)(4) = 10 - 8 = 2$.`
+      },
+      {
+        id: 19,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: String.raw`<span class='text-xs text-slate-400'>[Quotient • Product • Chain • Trigonometric]</span><br>Let $$f(x) = \dfrac{e^{2x}\cos x}{x + 1}$$ Find the exact value of $f'(0)$.`,
+        options: [
+          String.raw`$0$`,
+          String.raw`$-1$`,
+          String.raw`$2$`,
+          String.raw`$1$`
+        ],
+        correct: 3,
+        explanation: String.raw`<b>Numerator (product + chain):</b> $u = e^{2x}\cos x$, $u' = 2e^{2x}\cos x - e^{2x}\sin x$. At $0$: $u(0) = 1$, $u'(0) = 2$.<br><b>Denominator:</b> $v = x + 1$, $v' = 1$. At $0$: $v(0) = 1$.<br><b>Quotient rule:</b> $f'(0) = \dfrac{v u' - u v'}{v^2} = \dfrac{(1)(2) - (1)(1)}{1^2} = 1$.`
+      },
+      {
+        id: 20,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: String.raw`<span class='text-xs text-slate-400'>[Second derivative • Chain rule • Quotient rule]</span><br>Find $f''(x)$ for $$f(x) = \ln\left(x^2 + 1\right)$$ Simplify fully.`,
+        options: [
+          String.raw`$\dfrac{2x^2 - 2}{\left(x^2 + 1\right)^2}$`,
+          String.raw`$\dfrac{2 - 2x^2}{\left(x^2 + 1\right)^2}$`,
+          String.raw`$\dfrac{6x^2 + 2}{\left(x^2 + 1\right)^2}$`,
+          String.raw`$\dfrac{1}{x}$`
+        ],
+        correct: 1,
+        explanation: String.raw`<b>First derivative (chain):</b> $f'(x) = \dfrac{2x}{x^2 + 1}$.<br><b>Second derivative (quotient):</b> $u = 2x$, $u' = 2$; $v = x^2 + 1$, $v' = 2x$.<br>$f''(x) = \dfrac{2(x^2 + 1) - 2x \cdot 2x}{(x^2 + 1)^2} = \dfrac{2x^2 + 2 - 4x^2}{(x^2 + 1)^2} = \dfrac{2 - 2x^2}{(x^2 + 1)^2}$.`
+      }
+    ];
+
+
+    let userAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      questionsData.forEach((q, index) => {
+        const badgeColors = {
+          emerald: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+          amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+          orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+          rose: "bg-rose-500/10 text-rose-400 border-rose-500/20"
+        };
+
+        const card = document.createElement('div');
+        card.className = "bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-md transition-all";
+        card.id = `question-card-${index}`;
+
+        let optionsHTML = '';
+        q.options.forEach((opt, optIdx) => {
+          optionsHTML += `
+            <label id="label-${index}-${optIdx}" class="flex items-start p-3 rounded-lg border border-slate-700 bg-slate-900/50 hover:bg-slate-700/50 cursor-pointer transition-colors text-slate-200">
+              <input type="radio" name="q-${index}" value="${optIdx}" onchange="selectAnswer(${index}, ${optIdx})" class="mt-1 mr-3 text-indigo-600 focus:ring-indigo-500">
+              <span class="text-sm sm:text-base">${opt}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${badgeColors[q.diffColor]}">
+              ${q.difficulty}
+            </span>
+            <span class="text-xs text-slate-400">Question ${index + 1} of ${questionsData.length}</span>
+          </div>
+          <div class="text-base sm:text-lg text-slate-100 font-medium mb-4">
+            ${q.question}
+          </div>
+          ${q.figure ? `<div class="mb-4 flex justify-center">${q.figure}</div>` : ''}
+          <div class="space-y-2 mb-4">
+            ${optionsHTML}
+          </div>
+          <div id="explanation-${index}" class="hidden mt-4 p-4 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-300">
+            <div class="font-bold text-indigo-400 mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info"></i> Step-by-Step Explanation and Working:
+            </div>
+            <div>${q.explanation}</div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (window.MathJax) {
+        MathJax.typesetPromise();
+      }
+    }
+
+    function selectAnswer(questionIdx, optionIdx) {
+      if (isSubmitted) return;
+      userAnswers[questionIdx] = optionIdx;
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const percentage = Math.round((answeredCount / questionsData.length) * 100);
+      document.getElementById('progress-display').innerText = `${percentage}%`;
+    }
+
+    function submitExam(isAutoSubmit = false) {
+      if (isSubmitted) return;
+
+      if (!isAutoSubmit && Object.keys(userAnswers).length < questionsData.length) {
+        if (!confirm("You haven't answered all questions yet. Do you want to submit anyway?")) {
+          return;
+        }
+      }
+
+      isSubmitted = true;
+      clearInterval(timerInterval);
+      endTime = new Date();
+
+      let score = 0;
+      questionsData.forEach((q, idx) => {
+        const label = document.getElementById(`label-${idx}-${q.correct}`);
+        if (label) {
+          label.classList.add('border-emerald-500', 'bg-emerald-950/40', 'text-emerald-200');
+        }
+        if (userAnswers[idx] === q.correct) {
+          score++;
+        } else if (userAnswers.hasOwnProperty(idx)) {
+          const wrongLabel = document.getElementById(`label-${idx}-${userAnswers[idx]}`);
+          if (wrongLabel) wrongLabel.classList.add('border-rose-500', 'bg-rose-950/40', 'text-rose-200');
+        }
+
+        const exp = document.getElementById(`explanation-${idx}`);
+        if (exp) exp.classList.remove('hidden');
+
+        const inputs = document.getElementsByName(`q-${idx}`);
+        inputs.forEach(i => i.disabled = true);
+      });
+
+      // Respuestas del alumno como letras (A = primera opción, B = segunda, ...; '-' = sin responder)
+      const answerLetters = questionsData.map((q, idx) =>
+        userAnswers.hasOwnProperty(idx) ? 'ABCDEFGH'[userAnswers[idx]] : '-'
+      );
+
+      const percentage = Math.round((score / questionsData.length) * 100);
+
+      document.getElementById('score-display').innerText = `${score} / ${questionsData.length}`;
+      document.getElementById('score-container').classList.remove('hidden');
+
+      const payload = {
+        lastName1: lastName1,
+        lastName2: lastName2,
+        firstName: firstName,
+        studentEmail: studentEmail,
+        startTime: startTime.toLocaleTimeString(),
+        endTime: endTime.toLocaleTimeString(),
+        tabSwitches: tabSwitches,
+        windowBlurs: windowBlurs,
+        score: score,
+        total: questionsData.length,
+        percentage: percentage,
+        exam: EXAM_ID,
+        answers: answerLetters.join(' ')
+      };
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Submitting...";
+
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'text/plain'
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        submitBtn.classList.add('hidden');
+        document.getElementById('final-message').classList.remove('hidden');
+      })
+      .catch(error => {
+        console.error('Error submitting data:', error);
+        alert('There was an error submitting your answers. Please check your internet connection.');
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Retry Submission";
+      });
+    }
+  </script>
+</body>
+</html>

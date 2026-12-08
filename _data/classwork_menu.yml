@@ -1,9 +1,9 @@
 - topic: "Topic 1: Number"
   id: "topic-1"
-  challenges: 
+  challenges:
     - id: "t1-ratios"
       title: "Ratios"
-      subtitle: "a : b and a : b : c"
+      subtitle: "a : b and a : b : c • 40 min"
       file: "classwork-ratios.html"
     # - id: "t1-exponents"
     #   title: "Laws of Exponents"
@@ -27,23 +27,23 @@
   challenges:
     - id: "t2-binomial-theorem"
       title: "Binomial Theorem"
-      subtitle: "Expanding Expressions"
+      subtitle: "Expanding Expressions • 35 min"
       file: "classwork-binomial-theorem.html"
     - id: "t2-isolating-variables"
       title: "Isolating Variables"
-      subtitle: "Solving Equations"
+      subtitle: "Solving Equations • 40 min"
       file: "classwork-despejes.html"
 
 - topic: "Topic 3: Functions"
   id: "topic-3"
-  challenges: 
+  challenges:
 
 - topic: "Topic 4: Coordinate Geometry"
   id: "topic-4"
-  challenges: 
+  challenges:
     - id: "t4-systems-inequalities"
       title: "Inequalities"
-      subtitle: "Systems of Inequalities"
+      subtitle: "Systems of Inequalities • 30 min"
       file: "classwork-system-of-inequalities.html"
 
 
@@ -52,52 +52,52 @@
   challenges:
     - id: "t5-similarity"
       title: "Similarity"
-      subtitle: "Similar Figures"
+      subtitle: "Similar Figures • 40 min"
       file: "classwork-similarity.html"
 
 - topic: "Topic 6: Mensuration"
   id: "topic-6"
-  challenges: 
+  challenges:
     - id: "t6-mensuration"
       title: "Areas and Volumes"
-      subtitle: "Compound Shapes and Solids"
+      subtitle: "Compound Shapes and Solids • 40 min"
       file: "classwork-volumes-areas.html"
 
 - topic: "Topic 7: Trigonometry"
   id: "topic-7"
-  challenges: 
+  challenges:
 
 - topic: "Topic 8: Vectors and Transformations"
   id: "topic-8"
-  challenges: 
+  challenges:
 
 - topic: "Topic 9: Probability"
   id: "topic-9"
-  challenges: 
+  challenges:
 
 - topic: "Topic 10: Statistics"
   id: "topic-10"
-  challenges: 
+  challenges:
 
 - topic: "Topic 11: Skills: Using Your Graphic Display Calculator"
   id: "topic-11"
-  challenges: 
+  challenges:
 
 - topic: "Topic 12: Skills: Investigations and Modelling"
   id: "topic-12"
-  challenges: 
+  challenges:
 
 
 - topic: "Topic 13: Review and Mixed Problems"
   id: "topic-13"
-  challenges: 
+  challenges:
 
     - id: "t13-combined-geometry-ratios-similarity"
       title: "Similarity, Areas, Volumes and Ratios"
-      subtitle: "Combined Problems"
+      subtitle: "Combined Problems • 30 min"
       file: "classwork-mixed-ratios-similarity-mensuration.html"
 
     - id: "t13-semester-1-review"
       title: "Semester 1 Review"
-      subtitle: "Combined Problems"
+      subtitle: "Combined Problems • 40 min"
       file: "classwork-semester-1-review.html"

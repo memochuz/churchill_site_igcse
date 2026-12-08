@@ -30,7 +30,7 @@
       <h2 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
         <i class="fa-solid fa-user-graduate"></i> Datos del Alumno
       </h2>
-      <p class="text-sm text-slate-300">Ingresa tus datos antes de iniciar la evaluación. El tiempo comenzará a correr al presionar el botón.</p>
+      <p class="text-sm text-slate-300">Ingresa tus datos antes de iniciar la evaluación. Tendrás <b>30 minutos</b>; el tiempo comenzará a correr al presionar el botón.</p>
 
       <!-- Warning Box Anti-Cheat -->
       <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-amber-200 text-xs space-y-1">
@@ -79,7 +79,7 @@
         <!-- Timer -->
         <div class="text-right">
           <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Tiempo Restante</div>
-          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">50:00</div>
+          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">30:00</div>
         </div>
         <div class="h-8 w-px bg-slate-700"></div>
         <!-- Progreso -->
@@ -149,7 +149,7 @@
     const EXAM_ID = 'Sistemas de desigualdades';
 
     // Duración del examen en minutos
-    const EXAM_DURATION_MINUTES = 50;
+    const EXAM_DURATION_MINUTES = 30;
 
     let startTime = null;
     let endTime = null;

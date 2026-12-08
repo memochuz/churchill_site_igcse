@@ -30,7 +30,7 @@
       <h2 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
         <i class="fa-solid fa-user-graduate"></i> Student Details
       </h2>
-      <p class="text-sm text-slate-300">Enter your details before starting the assessment. The <b>50-minute</b> timer will begin once you click start.</p>
+      <p class="text-sm text-slate-300">Enter your details before starting the assessment. The <b>40-minute</b> timer will begin once you click start.</p>
 
       <!-- Warning Box Anti-Cheat -->
       <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-amber-200 text-xs space-y-1">
@@ -79,7 +79,7 @@
         <!-- Timer -->
         <div class="text-right">
           <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Time Remaining</div>
-          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">50:00</div>
+          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">40:00</div>
         </div>
         <div class="h-8 w-px bg-slate-700"></div>
         <!-- Progress -->
@@ -160,7 +160,7 @@
 
     // Nombre de la pestaña donde se guardarán los resultados de este quiz
     const EXAM_ID = 'Ratios';
-    const EXAM_DURATION_MINUTES = 50;
+    const EXAM_DURATION_MINUTES = 40;
 
     let startTime = null;
     let endTime = null;

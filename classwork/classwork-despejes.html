@@ -30,7 +30,7 @@
       <h2 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
         <i class="fa-solid fa-user-graduate"></i> Student Details
       </h2>
-      <p class="text-sm text-slate-300">Enter your details before starting the assessment. The <b>50-minute</b> timer will begin once you click start.</p>
+      <p class="text-sm text-slate-300">Enter your details before starting the assessment. The <b>40-minute</b> timer will begin once you click start.</p>
 
       <!-- Warning Box Anti-Cheat -->
       <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-amber-200 text-xs space-y-1">
@@ -79,7 +79,7 @@
         <!-- Timer -->
         <div class="text-right">
           <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Time Remaining</div>
-          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">50:00</div>
+          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">40:00</div>
         </div>
         <div class="h-8 w-px bg-slate-700"></div>
         <!-- Progress -->
@@ -138,8 +138,9 @@
         <div class="space-y-1 bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
           <h3 class="font-bold text-indigo-400 text-xs uppercase tracking-wider">3. Exponential and Logarithmic Equations</h3>
           <ol class="list-decimal list-inside text-xs space-y-1 text-slate-300">
-            <li><b>Apply Logarithms:</b> Take $\ln$ or $\log_b$ of both sides and apply logarithm laws:
+            <li><b>Isolate one exponential:</b> Choose one of the exponential functions and take the logarithm <b>with its base</b> on both sides, so that side becomes just its exponent: $\log_{b}(b^{k}) = k$.
               <ul class="list-disc list-inside ml-4 text-[11px] text-slate-400">
+                <li>Example: $3^{x} = 4^{x} \;\Rightarrow\; \log_{3}(3^{x}) = \log_{3}(4^{x}) \;\Rightarrow\; x = x\log_{3}(4)$</li>
                 <li>$\log_{b}(A \cdot B) = \log_{b} A + \log_{b} B$</li>
                 <li>$\log_{b}\left(\frac{A}{B}\right) = \log_{b} A - \log_{b} B$</li>
                 <li>$\log_{b}(A^k) = k \cdot \log_{b} A$</li>
@@ -173,7 +174,7 @@
 
     // Nombre de la pestaña donde se guardarán los resultados de este quiz
     const EXAM_ID = 'Rearranging Equations';
-    const EXAM_DURATION_MINUTES = 50;
+    const EXAM_DURATION_MINUTES = 40;
 
     let startTime = null;
     let endTime = null;
@@ -272,7 +273,7 @@
         id: 2,
         difficulty: "Medium",
         diffColor: "amber",
-        question: "Solve for $x$ in terms of $a$ and $b$ (where $x \\neq c$): $$\\frac{x - a}{x - c} = 3$$",
+        question: "Solve for $x$ in terms of $a$ and $c$ (where $x \\neq c$): $$\\frac{x - a}{x - c} = 3$$",
         options: [
           "$x = \\frac{3c - a}{2}$",
           "$x = \\frac{3c + a}{2}$",
@@ -310,7 +311,7 @@
           "$x = 1$"
         ],
         correct: 1,
-        explanation: "<b>Step 1:</b> Add $7$ to both sides:<br>$$4 \\cdot 3^{x + 1} = 108$$<br><b>Step 2:</b> Divide by $4$ to isolate the exponential base:<br>$$3^{x + 1} = 27$$<br><b>Step 3:</b> Write $27$ as a power of $3$ ($27 = 3^3$):<br>$$3^{x + 1} = 3^3 \\implies x + 1 = 3 \\implies x = 2$$."
+        explanation: "<b>Step 1:</b> Add $7$ to both sides:<br>$$4 \\cdot 3^{x + 1} = 108$$<br><b>Step 2:</b> Divide by $4$ to isolate the exponential base:<br>$$3^{x + 1} = 27$$<br><b>Step 3:</b> Apply $\\log_3$ to both sides, so the left side becomes just its exponent:<br>$$\\log_3(3^{x + 1}) = \\log_3(27) \\implies x + 1 = 3 \\implies x = 2$$."
       },
       // QUESTION 5 (Medium - 5 marks)
       {
@@ -355,7 +356,7 @@
           "$x = \\frac{3 + \\log_2(7)}{\\log_2(7) - 1}$"
         ],
         correct: 1,
-        explanation: "<b>Step 1:</b> Apply $\\log_2$ to both sides:<br>$$\\log_2(2^{3x - 1}) = \\log_2(7^{x + 1})$$<br>$$3x - 1 = (x + 1)\\log_2(7)$$<br><b>Step 2:</b> Expand the right side:<br>$$3x - 1 = x\\log_2(7) + \\log_2(7)$$<br><b>Step 3:</b> Group $x$ terms on the left side:<br>$$3x - x\\log_2(7) = \\log_2(7) + 1$$<br><b>Step 4:</b> Factor out $x$ and solve:<br>$$x(3 - \\log_2(7)) = \\log_2(7) + 1 \\implies x = \\frac{\\log_2(7) + 1}{3 - \\log_2(7)}$$."
+        explanation: "<b>Step 1:</b> Isolate the exponential with base $2$: apply $\\log_2$ to both sides, so the left side becomes just its exponent ($\\log_2(2^{k}) = k$):<br>$$\\log_2(2^{3x - 1}) = \\log_2(7^{x + 1})$$<br>$$3x - 1 = (x + 1)\\log_2(7)$$<br><b>Step 2:</b> Expand the right side:<br>$$3x - 1 = x\\log_2(7) + \\log_2(7)$$<br><b>Step 3:</b> Group $x$ terms on the left side:<br>$$3x - x\\log_2(7) = \\log_2(7) + 1$$<br><b>Step 4:</b> Factor out $x$ and solve:<br>$$x(3 - \\log_2(7)) = \\log_2(7) + 1 \\implies x = \\frac{\\log_2(7) + 1}{3 - \\log_2(7)}$$."
       },
       // QUESTION 8 (Hard - 5 marks)
       {
@@ -385,7 +386,7 @@
           "$x = \\frac{-1 + \\log_5(3) - 3\\log_5(2)}{1 - 2\\log_5(2)}$"
         ],
         correct: 3,
-        explanation: "<b>Step 1:</b> Apply $\\log_5$ to both sides:<br>$$\\log_5(5^{x + 1}) = \\log_5(3 \\cdot 2^{2x - 3})$$<br><b>Step 2:</b> Apply product and exponent rules:<br>$$x + 1 = \\log_5(3) + (2x - 3)\\log_5(2)$$<br><b>Step 3:</b> Expand:<br>$$x + 1 = \\log_5(3) + 2x\\log_5(2) - 3\\log_5(2)$$<br><b>Step 4:</b> Group $x$ terms:<br>$$x - 2x\\log_5(2) = -1 + \\log_5(3) - 3\\log_5(2)$$<br>$$x(1 - 2\\log_5(2)) = -1 + \\log_5(3) - 3\\log_5(2) \\implies x = \\frac{-1 + \\log_5(3) - 3\\log_5(2)}{1 - 2\\log_5(2)}$$."
+        explanation: "<b>Step 1:</b> Isolate the exponential with base $5$: apply $\\log_5$ to both sides, so the left side becomes just its exponent ($\\log_5(5^{k}) = k$):<br>$$\\log_5(5^{x + 1}) = \\log_5(3 \\cdot 2^{2x - 3})$$<br><b>Step 2:</b> Apply the product and power rules on the right side:<br>$$x + 1 = \\log_5(3) + (2x - 3)\\log_5(2)$$<br><b>Step 3:</b> Expand:<br>$$x + 1 = \\log_5(3) + 2x\\log_5(2) - 3\\log_5(2)$$<br><b>Step 4:</b> Group $x$ terms:<br>$$x - 2x\\log_5(2) = -1 + \\log_5(3) - 3\\log_5(2)$$<br>$$x(1 - 2\\log_5(2)) = -1 + \\log_5(3) - 3\\log_5(2) \\implies x = \\frac{-1 + \\log_5(3) - 3\\log_5(2)}{1 - 2\\log_5(2)}$$."
       },
       // QUESTION 10 (Hard - 5 marks)
       {

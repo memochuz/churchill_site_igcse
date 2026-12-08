@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mensuration: Areas, Surface Areas and Volumes</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MathJax -->
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Student Info Modal -->
+  <div id="student-modal" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <h2 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+        <i class="fa-solid fa-user-graduate"></i> Student Details
+      </h2>
+      <p class="text-sm text-slate-300">Enter your details before starting the assessment. The <b>50-minute</b> timer will begin once you click start.</p>
+
+      <!-- Warning Box Anti-Cheat -->
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-amber-200 text-xs space-y-1">
+        <div class="font-bold flex items-center gap-1.5 text-amber-400">
+          <i class="fa-solid fa-triangle-exclamation"></i> ACADEMIC INTEGRITY NOTICE
+        </div>
+        <p>
+          This exam automatically tracks and records every instance of <b>tab switching, window minimizing, or loss of focus</b>. These logs will be submitted directly to your teacher along with your responses.
+        </p>
+      </div>
+
+      <form id="start-form" onsubmit="startExam(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">First Surname</label>
+          <input type="text" id="student-lastname1" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Second Surname</label>
+          <input type="text" id="student-lastname2" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">First Name(s)</label>
+          <input type="text" id="student-firstname" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email Address</label>
+          <input type="email" id="student-email" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-indigo-500">
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 mt-2">
+          <i class="fa-solid fa-play"></i> Start Exam
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-slate-800 border-b border-slate-700 shadow-lg py-4 px-6 sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-indigo-400 flex items-center gap-2">
+          <i class="fa-solid fa-cube"></i> Mensuration: Compound Shapes and Solids
+        </h1>
+        <p class="text-xs text-slate-400">Sectors, Prisms, Cylinders, Cones, Pyramids, Spheres and Compound Solids • 12 Questions</p>
+      </div>
+      <div class="flex items-center gap-4 bg-slate-900 px-4 py-2 rounded-lg border border-slate-700">
+        <!-- Timer -->
+        <div class="text-right">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Time Remaining</div>
+          <div id="timer-display" class="text-lg font-bold text-amber-400 font-mono">50:00</div>
+        </div>
+        <div class="h-8 w-px bg-slate-700"></div>
+        <!-- Progress -->
+        <div class="text-right">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Progress</div>
+          <div id="progress-display" class="text-lg font-bold text-emerald-400">0%</div>
+        </div>
+        <!-- Score -->
+        <div id="score-container" class="hidden flex items-center gap-4">
+          <div class="h-8 w-px bg-slate-700"></div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Score</div>
+            <div id="score-display" class="text-lg font-bold text-indigo-400">0 / 12</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Instructions & Strategies Banner -->
+    <div class="bg-slate-800/90 border border-slate-700 rounded-xl overflow-hidden shadow-md">
+      <button onclick="toggleStrategies()" class="w-full p-4 text-left font-semibold text-indigo-300 bg-slate-800 hover:bg-slate-700/60 transition-colors flex items-center justify-between">
+        <span class="flex items-center gap-2 text-sm sm:text-base">
+          <i class="fa-solid fa-book-bookmark text-indigo-400"></i> Formula Sheet and Strategies
+        </span>
+        <i id="strategy-chevron" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-200"></i>
+      </button>
+
+      <div id="strategies-content" class="p-4 sm:p-5 text-sm text-slate-300 border-t border-slate-700 space-y-4">
+        <div class="space-y-1 bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
+          <h3 class="font-bold text-indigo-400 text-xs uppercase tracking-wider">1. Formula List (given in the exam)</h3>
+          <ul class="list-disc list-inside text-xs space-y-1 text-slate-300">
+            <li>Circle: $A = \pi r^2$, &nbsp; $C = 2\pi r$. &nbsp; Triangle: $A = \tfrac12 bh$.</li>
+            <li>Prism: $V = Bh$ ($B$ = base area). &nbsp; Pyramid: $V = \tfrac13 Ah$.</li>
+            <li>Cylinder: $V = \pi r^2 h$, curved surface $= 2\pi r h$.</li>
+            <li>Cone: $V = \tfrac13 \pi r^2 h$, curved surface $= \pi r l$ ($l$ = slant height).</li>
+            <li>Sphere: $V = \tfrac43 \pi r^3$, surface $= 4\pi r^2$.</li>
+          </ul>
+        </div>
+        <div class="space-y-1 bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
+          <h3 class="font-bold text-indigo-400 text-xs uppercase tracking-wider">2. Sectors</h3>
+          <ul class="list-disc list-inside text-xs space-y-1 text-slate-300">
+            <li>Arc length $= \dfrac{\theta}{360} \times 2\pi r$, &nbsp; sector area $= \dfrac{\theta}{360} \times \pi r^2$.</li>
+            <li>Perimeter of a sector $=$ arc $+ 2r$.</li>
+          </ul>
+        </div>
+        <div class="space-y-1 bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
+          <h3 class="font-bold text-indigo-400 text-xs uppercase tracking-wider">3. Strategies</h3>
+          <ul class="list-disc list-inside text-xs space-y-1 text-slate-300">
+            <li><b>Compound shapes:</b> split into known shapes, then <b>add</b> or <b>subtract</b>.</li>
+            <li><b>Hemisphere</b> $=$ half a sphere. <b>Frustum</b> $=$ big cone $-$ small cone.</li>
+            <li><b>Vertical height vs slant height:</b> use Pythagoras, $l^2 = r^2 + h^2$.</li>
+            <li>Read the question: <b>volume</b> (cm$^3$), <b>area</b> (cm$^2$) or <b>length</b> (cm)?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Container -->
+    <div id="quiz-container" class="space-y-6">
+      <!-- Dynamic Questions will be inserted here -->
+    </div>
+
+    <!-- Action Bar -->
+    <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 flex justify-between items-center shadow-md">
+      <button id="submit-btn" onclick="submitExam(false)" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2">
+        <i class="fa-solid fa-paper-plane"></i> Submit Exam
+      </button>
+      <div id="final-message" class="text-sm font-semibold text-emerald-400 hidden">
+        Exam submitted successfully to your teacher!
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6lde7uLhk-KzJFedH0SF06vmEOqOAcvcXhsGP98imcgUGXVHh2v02OwbpwlVsNgcjwA/exec';
+
+    // Nombre de la pestaña donde se guardarán los resultados de este quiz
+    const EXAM_ID = 'Mensuration';
+    const EXAM_DURATION_MINUTES = 50;
+
+    let startTime = null;
+    let endTime = null;
+    let tabSwitches = 0;
+    let windowBlurs = 0;
+    let lastName1 = '';
+    let lastName2 = '';
+    let firstName = '';
+    let studentEmail = '';
+    let timerInterval = null;
+    let totalSeconds = EXAM_DURATION_MINUTES * 60;
+    let isSubmitted = false;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && startTime !== null && !isSubmitted) {
+        tabSwitches++;
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (startTime !== null && !isSubmitted && !document.hidden) {
+        windowBlurs++;
+      }
+    });
+
+    function toggleStrategies() {
+      const content = document.getElementById('strategies-content');
+      const chevron = document.getElementById('strategy-chevron');
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        content.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+    }
+
+    function startExam(e) {
+      e.preventDefault();
+      lastName1 = document.getElementById('student-lastname1').value.trim();
+      lastName2 = document.getElementById('student-lastname2').value.trim();
+      firstName = document.getElementById('student-firstname').value.trim();
+      studentEmail = document.getElementById('student-email').value.trim();
+
+      if (!lastName1 || !lastName2 || !firstName || !studentEmail) return;
+
+      startTime = new Date();
+      document.getElementById('student-modal').classList.add('hidden');
+      renderQuiz();
+      startTimer();
+    }
+
+    function startTimer() {
+      const timerDisplay = document.getElementById('timer-display');
+
+      timerInterval = setInterval(() => {
+        totalSeconds--;
+
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        timerDisplay.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+        if (totalSeconds <= 300) {
+          timerDisplay.classList.remove('text-amber-400');
+          timerDisplay.classList.add('text-rose-400', 'animate-pulse');
+        }
+
+        if (totalSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert('Time is up! Your exam will be submitted automatically.');
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    // ------------------------------------------------------------------
+    // FIGURES (SVG)
+    // ------------------------------------------------------------------
+    const FIG_STYLE = 'style="font-family:ui-sans-serif,system-ui,sans-serif"';
+
+    // Sector with centre angle (degrees), radius label and angle label
+    function figSector(angle, rLabel, aLabel) {
+      const cx = 125, cy = angle > 180 ? 110 : 125, R = 95;
+      const H = angle > 180 ? 215 : 150;
+      const t = angle * Math.PI / 180;
+      const x2 = (cx + R * Math.cos(t)).toFixed(1), y2 = (cy - R * Math.sin(t)).toFixed(1);
+      const big = angle > 180 ? 1 : 0;
+      return `<svg viewBox="0 0 250 ${H}" class="w-full max-w-[300px]" ${FIG_STYLE}>
+        <path d="M${cx},${cy} L${cx + R},${cy} A${R},${R} 0 ${big} 0 ${x2},${y2} Z" fill="rgba(244,114,182,0.25)" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M${cx + 22},${cy} A22,22 0 ${big} 0 ${(cx + 22 * Math.cos(t)).toFixed(1)},${(cy - 22 * Math.sin(t)).toFixed(1)}" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="${cx + R / 2}" y="${cy + 15}" text-anchor="middle" font-size="12" fill="#38bdf8" font-weight="700">${rLabel}</text>
+        <text x="${cx + 40 * Math.cos(t / 2)}" y="${cy - 40 * Math.sin(t / 2) + 4}" text-anchor="middle" font-size="11" fill="#fbbf24" font-weight="700">${aLabel}</text>
+      </svg>`;
+    }
+
+    const FIG_CONE = `
+      <svg viewBox="0 0 200 185" class="w-full max-w-[200px]" ${FIG_STYLE}>
+        <path d="M50,150 A50,12 0 0 0 150,150 L100,20 Z" fill="rgba(56,189,248,0.15)" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M50,150 A50,12 0 0 1 150,150" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="100" y1="20" x2="100" y2="150" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="100" y1="150" x2="150" y2="150" stroke="#38bdf8" stroke-width="2"/>
+        <text x="125" y="176" text-anchor="middle" font-size="12" fill="#38bdf8" font-weight="700">5 cm</text>
+        <text x="138" y="82" font-size="12" fill="#f472b6" font-weight="700">13 cm</text>
+        <text x="94" y="95" text-anchor="end" font-size="12" fill="#cbd5e1" font-weight="700">h</text>
+      </svg>`;
+
+    const FIG_PYRAMID = `
+      <svg viewBox="0 0 230 180" class="w-full max-w-[230px]" ${FIG_STYLE}>
+        <polygon points="40,155 150,155 190,125 115,25" fill="rgba(129,140,248,0.18)" stroke="none"/>
+        <line x1="40" y1="155" x2="150" y2="155" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="150" y1="155" x2="190" y2="125" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="115" y1="25" x2="40" y2="155" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="115" y1="25" x2="150" y2="155" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="115" y1="25" x2="190" y2="125" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="40" y1="155" x2="80" y2="125" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="80" y1="125" x2="190" y2="125" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="115" y1="25" x2="80" y2="125" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="115" y1="25" x2="115" y2="140" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="95" y="172" text-anchor="middle" font-size="12" fill="#38bdf8" font-weight="700">10 cm</text>
+        <text x="120" y="95" font-size="12" fill="#fbbf24" font-weight="700">12 cm</text>
+      </svg>`;
+
+    const FIG_SILO = `
+      <svg viewBox="0 0 200 200" class="w-full max-w-[190px]" ${FIG_STYLE}>
+        <path d="M60,75 A40,40 0 0 1 140,75 L140,170 A40,10 0 0 1 60,170 Z" fill="rgba(52,211,153,0.15)" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M60,75 A40,10 0 0 0 140,75" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <path d="M60,170 A40,10 0 0 1 140,170" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="100" y1="170" x2="140" y2="170" stroke="#38bdf8" stroke-width="2"/>
+        <text x="120" y="195" text-anchor="middle" font-size="12" fill="#38bdf8" font-weight="700">3 cm</text>
+        <line x1="155" y1="75" x2="155" y2="170" stroke="#f472b6" stroke-width="1.5"/>
+        <text x="160" y="127" font-size="12" fill="#f472b6" font-weight="700">10 cm</text>
+      </svg>`;
+
+    const FIG_CUTOUT = `
+      <svg viewBox="-20 0 300 160" class="w-full max-w-[320px]" ${FIG_STYLE}>
+        <path d="M30,20 L230,20 A60,60 0 0 0 230,140 L30,140 Z" fill="rgba(244,114,182,0.25)" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="230" y1="20" x2="230" y2="140" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="130" y="14" text-anchor="middle" font-size="12" fill="#cbd5e1" font-weight="700">10 cm</text>
+        <text x="24" y="84" text-anchor="end" font-size="12" fill="#cbd5e1" font-weight="700">6 cm</text>
+        <text x="245" y="84" text-anchor="start" font-size="11" fill="#94a3b8">6 cm</text>
+      </svg>`;
+
+    const FIG_FRUSTUM = `
+      <svg viewBox="0 0 240 200" class="w-full max-w-[230px]" ${FIG_STYLE}>
+        <path d="M96,65 L120,15 L144,65" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <path d="M96,65 L48,165 A72,14 0 0 0 192,165 L144,65 A24,5 0 0 0 96,65 Z" fill="rgba(251,191,36,0.15)" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M96,65 A24,5 0 0 1 144,65" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M48,165 A72,14 0 0 1 192,165" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="120" y1="165" x2="192" y2="165" stroke="#38bdf8" stroke-width="2"/>
+        <text x="156" y="192" text-anchor="middle" font-size="12" fill="#38bdf8" font-weight="700">9 cm</text>
+        <line x1="210" y1="15" x2="210" y2="165" stroke="#f472b6" stroke-width="1.5"/>
+        <text x="215" y="95" font-size="12" fill="#f472b6" font-weight="700">24</text>
+        <line x1="30" y1="15" x2="30" y2="65" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="25" y="44" text-anchor="end" font-size="12" fill="#fbbf24" font-weight="700">8</text>
+      </svg>`;
+
+    // ------------------------------------------------------------------
+    // QUESTIONS: Mensuration (sectors, prisms, cylinders, cones,
+    // pyramids, spheres, compound shapes and parts of solids)
+    // ------------------------------------------------------------------
+    const questionsData = [
+      // ================= EASY =================
+      {
+        id: 1,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: "A sector has radius $9$ cm and angle $80^\\circ$. Find the <b>arc length</b>, correct to 3 s.f.",
+        figure: figSector(80, '9 cm', '80°'),
+        options: [
+          "$56.5$ cm",
+          "$12.6$ cm",
+          "$30.6$ cm",
+          "$6.28$ cm"
+        ],
+        correct: 1,
+        explanation: "<b>Fraction of the circle:</b> $\\dfrac{80}{360}$.<br><b>Arc length</b> $= \\dfrac{80}{360} \\times 2\\pi(9) = 4\\pi \\approx 12.6$ cm.<br>($56.5$ is the sector <b>area</b> $\\tfrac{80}{360}\\pi(9)^2$; $30.6$ is the <b>perimeter</b>, arc $+ 2$ radii.)"
+      },
+      {
+        id: 2,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: "A prism has a cross-section that is a right-angled triangle with shorter sides $6$ cm and $8$ cm (hypotenuse $10$ cm). The prism is $15$ cm long. Find its <b>volume</b>.",
+        options: [
+          "$360$ cm$^3$",
+          "$720$ cm$^3$",
+          "$180$ cm$^3$",
+          "$450$ cm$^3$"
+        ],
+        correct: 0,
+        explanation: "<b>Volume of a prism</b> $=$ area of cross-section $\\times$ length.<br>Cross-section: $\\tfrac12 \\times 6 \\times 8 = 24$ cm$^2$ (the two sides at the right angle).<br>Volume $= 24 \\times 15 = 360$ cm$^3$.<br>($720$ forgets the $\\tfrac12$; $450$ uses the hypotenuse as a height.)"
+      },
+      {
+        id: 3,
+        difficulty: "Easy",
+        diffColor: "emerald",
+        question: "A cylinder has radius $4$ cm and height $10$ cm. Find its <b>volume</b>, giving your answer in terms of $\\pi$.",
+        options: [
+          "$80\\pi$ cm$^3$",
+          "$40\\pi$ cm$^3$",
+          "$640\\pi$ cm$^3$",
+          "$160\\pi$ cm$^3$"
+        ],
+        correct: 3,
+        explanation: "$V = \\pi r^2 h = \\pi (4)^2 (10) = 160\\pi$ cm$^3$.<br>($80\\pi = 2\\pi r h$ is the <b>curved surface area</b>; $640\\pi$ uses the diameter $8$ instead of the radius.)"
+      },
+
+      // ================= MEDIUM =================
+      {
+        id: 4,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: "A sector has radius $12$ cm and angle $150^\\circ$. Find the <b>perimeter</b> of the sector, correct to 3 s.f.",
+        figure: figSector(150, '12 cm', '150°'),
+        options: [
+          "$31.4$ cm",
+          "$188$ cm",
+          "$55.4$ cm",
+          "$43.4$ cm"
+        ],
+        correct: 2,
+        explanation: "<b>Arc:</b> $\\dfrac{150}{360} \\times 2\\pi(12) = 10\\pi \\approx 31.42$ cm.<br><b>Perimeter</b> $=$ arc $+$ two radii $= 31.42 + 12 + 12 \\approx 55.4$ cm.<br>($31.4$ is only the arc; $43.4$ adds just one radius; $188$ is the area $60\\pi$.)"
+      },
+      {
+        id: 5,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: "A cone has base radius $5$ cm and <b>slant height</b> $13$ cm. Find its <b>volume</b>, correct to 3 s.f.",
+        figure: FIG_CONE,
+        options: [
+          "$314$ cm$^3$",
+          "$340$ cm$^3$",
+          "$942$ cm$^3$",
+          "$204$ cm$^3$"
+        ],
+        correct: 0,
+        explanation: "<b>Step 1, vertical height</b> (Pythagoras): $h = \\sqrt{13^2 - 5^2} = \\sqrt{144} = 12$ cm.<br><b>Step 2:</b> $V = \\tfrac13 \\pi r^2 h = \\tfrac13 \\pi (25)(12) = 100\\pi \\approx 314$ cm$^3$.<br>($340$ uses the slant height $13$ as $h$; $942$ forgets the $\\tfrac13$; $204 = \\pi r l$ is the curved surface area.)"
+      },
+      {
+        id: 6,
+        difficulty: "Medium",
+        diffColor: "amber",
+        question: "A sphere has surface area $144\\pi$ cm$^2$. Find its <b>volume</b>, in terms of $\\pi$.",
+        options: [
+          "$864\\pi$ cm$^3$",
+          "$48\\pi$ cm$^3$",
+          "$216\\pi$ cm$^3$",
+          "$288\\pi$ cm$^3$"
+        ],
+        correct: 3,
+        explanation: "<b>Step 1, radius:</b> $4\\pi r^2 = 144\\pi \\Rightarrow r^2 = 36 \\Rightarrow r = 6$ cm.<br><b>Step 2:</b> $V = \\tfrac43 \\pi r^3 = \\tfrac43 \\pi (216) = 288\\pi$ cm$^3$.<br>($864\\pi$ uses $4\\pi r^3$; $216\\pi$ forgets the $\\tfrac43$.)"
+      },
+
+      // ================= HARD =================
+      {
+        id: 7,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: "A pyramid has a square base of side $10$ cm and <b>vertical height</b> $12$ cm. Find its <b>total surface area</b>.",
+        figure: FIG_PYRAMID,
+        options: [
+          "$340$ cm$^2$",
+          "$360$ cm$^2$",
+          "$260$ cm$^2$",
+          "$400$ cm$^2$"
+        ],
+        correct: 1,
+        explanation: "<b>Step 1, height of each triangular face</b> (from the centre of the base to the middle of an edge is $5$ cm):<br>$\\sqrt{12^2 + 5^2} = \\sqrt{169} = 13$ cm.<br><b>Step 2:</b> each face $= \\tfrac12 \\times 10 \\times 13 = 65$ cm$^2$, four faces $= 260$ cm$^2$.<br><b>Step 3:</b> add the base: $260 + 10^2 = 360$ cm$^2$.<br>($340$ uses $12$ as the face height; $260$ forgets the base; $400$ is the <b>volume</b> $\\tfrac13 \\times 100 \\times 12$.)"
+      },
+      {
+        id: 8,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: "A solid is a cylinder of radius $3$ cm and height $10$ cm with a <b>hemisphere</b> of radius $3$ cm on top. Find the <b>total volume</b>, correct to 3 s.f.",
+        figure: FIG_SILO,
+        options: [
+          "$396$ cm$^3$",
+          "$283$ cm$^3$",
+          "$339$ cm$^3$",
+          "$320$ cm$^3$"
+        ],
+        correct: 2,
+        explanation: "<b>Cylinder:</b> $\\pi (3)^2 (10) = 90\\pi$ cm$^3$.<br><b>Hemisphere</b> $=$ half a sphere: $\\tfrac12 \\times \\tfrac43 \\pi (3)^3 = 18\\pi$ cm$^3$.<br><b>Total:</b> $90\\pi + 18\\pi = 108\\pi \\approx 339$ cm$^3$.<br>($396$ adds a whole sphere; $283$ is only the cylinder.)"
+      },
+      {
+        id: 9,
+        difficulty: "Hard",
+        diffColor: "orange",
+        question: "A metal plate is a $10$ cm by $6$ cm rectangle with a <b>semicircle</b> of diameter $6$ cm cut out of one end. Find the <b>area</b> of the plate, correct to 3 s.f.",
+        figure: FIG_CUTOUT,
+        options: [
+          "$31.7$ cm$^2$",
+          "$74.1$ cm$^2$",
+          "$3.45$ cm$^2$",
+          "$45.9$ cm$^2$"
+        ],
+        correct: 3,
+        explanation: "<b>Compound shape:</b> rectangle <b>minus</b> semicircle.<br>Rectangle: $10 \\times 6 = 60$ cm$^2$.<br>Semicircle (radius $3$): $\\tfrac12 \\pi (3)^2 = 4.5\\pi \\approx 14.14$ cm$^2$.<br>Plate: $60 - 14.14 \\approx 45.9$ cm$^2$.<br>($31.7$ subtracts a whole circle; $74.1$ adds instead of subtracting; $3.45$ uses radius $6$.)"
+      },
+
+      // ================= VERY HARD =================
+      {
+        id: 10,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: "A cone has base radius $9$ cm and height $24$ cm. A small cone of height $8$ cm, <b>similar</b> to the large one, is cut off the top, leaving a <b>frustum</b>. Find the volume of the frustum, in terms of $\\pi$.",
+        figure: FIG_FRUSTUM,
+        options: [
+          "$648\\pi$ cm$^3$",
+          "$624\\pi$ cm$^3$",
+          "$576\\pi$ cm$^3$",
+          "$208\\pi$ cm$^3$"
+        ],
+        correct: 1,
+        explanation: "<b>Step 1, small cone radius</b> (similar, $k = \\tfrac{24}{8} = 3$): $r = 9 \\div 3 = 3$ cm.<br><b>Step 2:</b> large cone $= \\tfrac13 \\pi (9)^2 (24) = 648\\pi$; small cone $= \\tfrac13 \\pi (3)^2 (8) = 24\\pi$.<br><b>Step 3, frustum</b> $=$ large $-$ small $= 648\\pi - 24\\pi = 624\\pi$ cm$^3$.<br><b>Check with $k^3$:</b> $648\\pi \\div 27 = 24\\pi$ ✓<br>($648\\pi$ is the whole cone, before cutting.)"
+      },
+      {
+        id: 11,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: "A sector of radius $15$ cm and angle $216^\\circ$ is folded so that the two straight edges meet, forming a <b>cone</b>. Find the <b>volume</b> of the cone, correct to 3 s.f.",
+        figure: figSector(216, '15 cm', '216°'),
+        options: [
+          "$1020$ cm$^3$",
+          "$1270$ cm$^3$",
+          "$3050$ cm$^3$",
+          "$509$ cm$^3$"
+        ],
+        correct: 0,
+        explanation: "<b>Step 1:</b> the arc becomes the base circumference: $\\dfrac{216}{360} \\times 2\\pi(15) = 18\\pi$, so $2\\pi r = 18\\pi \\Rightarrow r = 9$ cm.<br><b>Step 2:</b> the radius of the sector becomes the <b>slant height</b> $l = 15$, so $h = \\sqrt{15^2 - 9^2} = 12$ cm.<br><b>Step 3:</b> $V = \\tfrac13 \\pi (9)^2 (12) = 324\\pi \\approx 1020$ cm$^3$.<br>($1270$ uses $h = 15$; $3050$ forgets the $\\tfrac13$.)"
+      },
+      {
+        id: 12,
+        difficulty: "Very Hard",
+        diffColor: "rose",
+        question: "A cylindrical tank of radius $10$ cm contains water. A solid metal sphere of radius $6$ cm is dropped in and is completely covered by the water. By how much does the <b>water level rise</b>?",
+        options: [
+          "$28.8$ cm",
+          "$0.917$ cm",
+          "$2.88$ cm",
+          "$2.16$ cm"
+        ],
+        correct: 2,
+        explanation: "<b>Displaced water</b> $=$ volume of the sphere: $\\tfrac43 \\pi (6)^3 = 288\\pi$ cm$^3$.<br>This water forms a cylinder of radius $10$ and height $h$ (the rise):<br>$\\pi (10)^2 h = 288\\pi \\Rightarrow 100h = 288 \\Rightarrow h = 2.88$ cm.<br>($2.16$ forgets the $\\tfrac43$; $28.8$ divides by $\\pi r$ instead of $\\pi r^2$; $0.917$ loses the $\\pi$ of the sphere.)"
+      }
+    ];
+
+    let userAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      questionsData.forEach((q, index) => {
+        const badgeColors = {
+          emerald: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+          amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+          orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+          rose: "bg-rose-500/10 text-rose-400 border-rose-500/20"
+        };
+
+        const card = document.createElement('div');
+        card.className = "bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-md transition-all";
+        card.id = `question-card-${index}`;
+
+        let optionsHTML = '';
+        q.options.forEach((opt, optIdx) => {
+          optionsHTML += `
+            <label id="label-${index}-${optIdx}" class="flex items-start p-3 rounded-lg border border-slate-700 bg-slate-900/50 hover:bg-slate-700/50 cursor-pointer transition-colors text-slate-200">
+              <input type="radio" name="q-${index}" value="${optIdx}" onchange="selectAnswer(${index}, ${optIdx})" class="mt-1 mr-3 text-indigo-600 focus:ring-indigo-500">
+              <span class="text-sm sm:text-base">${opt}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${badgeColors[q.diffColor]}">
+              ${q.difficulty}
+            </span>
+            <span class="text-xs text-slate-400">Question ${index + 1} of ${questionsData.length}</span>
+          </div>
+          <div class="text-base sm:text-lg text-slate-100 font-medium mb-4">
+            ${q.question}
+          </div>
+          ${q.figure ? `<div class="mb-4 flex justify-center">${q.figure}</div>` : ''}
+          <div class="space-y-2 mb-4">
+            ${optionsHTML}
+          </div>
+          <div id="explanation-${index}" class="hidden mt-4 p-4 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-300">
+            <div class="font-bold text-indigo-400 mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info"></i> Step-by-Step Explanation and Working:
+            </div>
+            <div>${q.explanation}</div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (window.MathJax) {
+        MathJax.typesetPromise();
+      }
+    }
+
+    function selectAnswer(questionIdx, optionIdx) {
+      if (isSubmitted) return;
+      userAnswers[questionIdx] = optionIdx;
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const percentage = Math.round((answeredCount / questionsData.length) * 100);
+      document.getElementById('progress-display').innerText = `${percentage}%`;
+    }
+
+    function submitExam(isAutoSubmit = false) {
+      if (isSubmitted) return;
+
+      if (!isAutoSubmit && Object.keys(userAnswers).length < questionsData.length) {
+        if (!confirm("You haven't answered all questions yet. Do you want to submit anyway?")) {
+          return;
+        }
+      }
+
+      isSubmitted = true;
+      clearInterval(timerInterval);
+      endTime = new Date();
+
+      let score = 0;
+      questionsData.forEach((q, idx) => {
+        const label = document.getElementById(`label-${idx}-${q.correct}`);
+        if (label) {
+          label.classList.add('border-emerald-500', 'bg-emerald-950/40', 'text-emerald-200');
+        }
+        if (userAnswers[idx] === q.correct) {
+          score++;
+        } else if (userAnswers.hasOwnProperty(idx)) {
+          const wrongLabel = document.getElementById(`label-${idx}-${userAnswers[idx]}`);
+          if (wrongLabel) wrongLabel.classList.add('border-rose-500', 'bg-rose-950/40', 'text-rose-200');
+        }
+
+        const exp = document.getElementById(`explanation-${idx}`);
+        if (exp) exp.classList.remove('hidden');
+
+        const inputs = document.getElementsByName(`q-${idx}`);
+        inputs.forEach(i => i.disabled = true);
+      });
+
+      // Respuestas del alumno como letras (A = primera opción, B = segunda, ...; '-' = sin responder)
+      const answerLetters = questionsData.map((q, idx) =>
+        userAnswers.hasOwnProperty(idx) ? 'ABCDEFGH'[userAnswers[idx]] : '-'
+      );
+
+      const percentage = Math.round((score / questionsData.length) * 100);
+
+      document.getElementById('score-display').innerText = `${score} / ${questionsData.length}`;
+      document.getElementById('score-container').classList.remove('hidden');
+
+      const payload = {
+        lastName1: lastName1,
+        lastName2: lastName2,
+        firstName: firstName,
+        studentEmail: studentEmail,
+        startTime: startTime.toLocaleTimeString(),
+        endTime: endTime.toLocaleTimeString(),
+        tabSwitches: tabSwitches,
+        windowBlurs: windowBlurs,
+        score: score,
+        total: questionsData.length,
+        percentage: percentage,
+        exam: EXAM_ID,
+        answers: answerLetters.join(' ')
+      };
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Submitting...";
+
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'text/plain'
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        submitBtn.classList.add('hidden');
+        document.getElementById('final-message').classList.remove('hidden');
+      })
+      .catch(error => {
+        console.error('Error submitting data:', error);
+        alert('There was an error submitting your answers. Please check your internet connection.');
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Retry Submission";
+      });
+    }
+  </script>
+</body>
+</html>

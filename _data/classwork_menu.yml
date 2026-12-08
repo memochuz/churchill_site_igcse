@@ -54,11 +54,6 @@
       title: "Similarity"
       subtitle: "Similar Figures"
       file: "classwork-similarity.html"
-    
-    - id: "t5-combined"
-      title: "Similarity, Areas, Volumes and Ratios"
-      subtitle: "Combined Problems"
-      file: "classwork-mixed-ratios-similarity-mensuration.html"
 
 - topic: "Topic 6: Mensuration"
   id: "topic-6"
@@ -66,7 +61,7 @@
     - id: "t6-mensuration"
       title: "Areas and Volumes"
       subtitle: "Compound Shapes and Solids"
-      file: "classwork-mensuration.html"
+      file: "classwork-volumes-areas.html"
 
 - topic: "Topic 7: Trigonometry"
   id: "topic-7"
@@ -91,3 +86,18 @@
 - topic: "Topic 12: Skills: Investigations and Modelling"
   id: "topic-12"
   challenges: 
+
+
+- topic: "Topic 13: Review and Mixed Problems"
+  id: "topic-13"
+  challenges: 
+
+    - id: "t13-combined-geometry-ratios-similarity"
+      title: "Similarity, Areas, Volumes and Ratios"
+      subtitle: "Combined Problems"
+      file: "classwork-mixed-ratios-similarity-mensuration.html"
+
+    - id: "t13-semester-1-review"
+      title: "Semester 1 Review"
+      subtitle: "Combined Problems"
+      file: "classwork-semester-1-review.html"
